@@ -6,6 +6,7 @@ const vip = require('./vip');
 const mp = require('./mercadopago');
 const paypal = require('./paypal');
 const audit = require('./audit');
+const steam = require('./steam');
 
 class OrderError extends Error {}
 
@@ -55,9 +56,9 @@ async function createOrder(user, provider) {
     days: config.vip.days,
   };
   const res = await db.query(
-    `INSERT INTO web_orders (public_id, steamid64, account_id, provider, currency, amount, vip_group, days)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [order.public_id, order.steamid64, order.account_id, order.provider, order.currency, order.amount, order.vip_group, order.days],
+    `INSERT INTO web_orders (public_id, steamid64, account_id, steam2, provider, currency, amount, vip_group, days)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [order.public_id, order.steamid64, order.account_id, steam.toSteam2(order.steamid64, 'STEAM_0'), order.provider, order.currency, order.amount, order.vip_group, order.days],
   );
   order.id = res.insertId;
 

@@ -1,0 +1,7 @@
+Imágenes de rango opcionales.
+
+Si colocás acá archivos llamados 1.png ... 18.png (o .webp / .svg), la web los usa
+automáticamente en lugar de las insignias dibujadas en SVG (reiniciar el servicio).
+El número es el rango de LevelRanks: 1 = Plata I ... 18 = Élite Global.
+
+Usá solo imágenes que tengas derecho a publicar.

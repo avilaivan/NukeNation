@@ -66,8 +66,8 @@
         <% if (stats) { %>
           <div class="stat-grid">
             <div class="stat"><b>#<%= stats.pos %></b><span>Posición</span></div>
-            <div class="stat"><b><%= fmtNumber(stats.points) %></b><span>Puntos</span></div>
-            <div class="stat"><b><span class="rank-badge tier-<%= stats.rank.tier %>" style="font-size:1rem"><i></i><%= stats.rank.name %></span></b><span>Rango</span></div>
+            <div class="stat"><b><span class="premier <%= premierClass(stats.points) %>" style="font-size:1.6rem"><%= fmtNumber(stats.points) %></span></b><span>Puntos</span></div>
+            <div class="stat"><b class="rank-cell" style="font-size:1rem;margin-bottom:4px"><%- include('partials/rank-emblem', { rank: stats.rank, size: 'md' }) %></b><span><%= stats.rank.name %></span></div>
             <div class="stat"><b><%= fmtNumber(stats.kills) %></b><span>Kills</span></div>
             <div class="stat"><b><%= stats.kd %></b><span>K/D</span></div>
             <div class="stat"><b><%= stats.hs %>%</b><span>Headshots</span></div>

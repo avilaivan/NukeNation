@@ -9,3 +9,6 @@ game-config/modules/*.ini
 game-config/modules/*.cfg
 .DS_Store
 Thumbs.db
+.claude/
+# Credenciales completadas (no subir)
+CREDENCIALES.md

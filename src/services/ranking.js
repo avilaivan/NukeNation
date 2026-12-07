@@ -2,13 +2,17 @@
 const db = require('../db');
 const config = require('../config');
 const steam = require('./steam');
-const { RANKS } = require('../data/ranks');
+const { RANKS, UNRANKED } = require('../data/ranks');
+const ADMINS = require('../data/admins.json');
+const STAFF = new Map(ADMINS.filter((a) => a.visible !== false).map((a) => [a.steamid64, a.role || 'Staff']));
 
 const T = () => `\`${config.tables.lr.replace(/[^a-zA-Z0-9_]/g, '')}\``;
 
+// rango 0 = todavía sin rango asignado por LevelRanks
 function rankInfo(rank) {
-  const r = RANKS[Math.max(0, Math.min(RANKS.length - 1, (Number(rank) || 1) - 1))];
-  return { ...r, index: Number(rank) || 1 };
+  const n = Math.trunc(Number(rank) || 0);
+  if (n <= 0) return { ...UNRANKED, index: 0 };
+  return { ...RANKS[Math.min(RANKS.length, n) - 1], index: Math.min(RANKS.length, n) };
 }
 
 function decorate(row, pos) {
@@ -35,21 +39,46 @@ function decorate(row, pos) {
   };
 }
 
-async function top({ limit = 50, offset = 0, search = '', order = 'value' } = {}) {
-  const orderCol = { value: '`value`', kills: '`kills`', playtime: '`playtime`', headshots: '`headshots`' }[order] || '`value`';
+// Filtros del ranking: busqueda, orden, grupo de rangos y actividad reciente.
+const ORDERS = {
+  value: '`value` DESC',
+  kills: '`kills` DESC',
+  kd: '(`kills` / GREATEST(`deaths`, 1)) DESC',
+  hs: '(`headshots` / GREATEST(`kills`, 1)) DESC',
+  playtime: '`playtime` DESC',
+  recent: '`lastconnect` DESC',
+};
+const TIERS = [...new Set(RANKS.map((r) => r.tier)), 'none'];
+
+async function top({ limit = 50, offset = 0, search = '', order = 'value', tier = '', active = 0 } = {}) {
+  const orderSql = ORDERS[order] || ORDERS.value;
   const params = [];
-  let where = 'WHERE `lastconnect` > 0';
+  const where = ['1=1'];
   if (search) {
-    where += ' AND (`name` LIKE ? OR `steam` = ?)';
-    params.push(`%${search.replace(/[%_]/g, '\\$&')}%`, search);
+    where.push('(`name` LIKE ? OR `steam` = ?)');
+    params.push(`%${search.replace(/[%_\\]/g, '\\$&')}%`, search);
   }
+  if (tier === 'none') {
+    where.push('`rank` <= 0');
+  } else if (TIERS.includes(tier)) {
+    // el indice de rango de LevelRanks empieza en 1
+    const idx = RANKS.map((r, i) => (r.tier === tier ? i + 1 : null)).filter(Boolean);
+    where.push('`rank` BETWEEN ? AND ?');
+    params.push(idx[0], idx[idx.length - 1]);
+  }
+  if (active > 0) {
+    where.push('`lastconnect` > UNIX_TIMESTAMP() - ?');
+    params.push(active * 86400);
+  }
+  if (order === 'hs' || order === 'kd') where.push('`kills` >= 10');
+  const w = 'WHERE ' + where.join(' AND ');
   try {
     const rows = await db.query(
-      `SELECT * FROM ${T()} ${where} ORDER BY ${orderCol} DESC, \`kills\` DESC LIMIT ? OFFSET ?`,
+      `SELECT * FROM ${T()} ${w} ORDER BY ${orderSql}, \`value\` DESC, \`kills\` DESC LIMIT ? OFFSET ?`,
       [...params, limit, offset],
     );
-    const totalRow = await db.one(`SELECT COUNT(*) n FROM ${T()} ${where}`, params);
-    return { rows: rows.map((r, i) => decorate(r, offset + i + 1)), total: Number(totalRow.n) };
+    const totalRow = await db.one(`SELECT COUNT(*) n FROM ${T()} ${w}`, params);
+    return { rows: await enrich(rows.map((r, i) => decorate(r, offset + i + 1))), total: Number(totalRow.n) };
   } catch (e) {
     if (e.code === 'ER_NO_SUCH_TABLE') return { rows: [], total: 0 };
     throw e;
@@ -62,8 +91,8 @@ async function playerStats(steamid64) {
   try {
     const row = await db.one(`SELECT * FROM ${T()} WHERE \`steam\` IN (?, ?) LIMIT 1`, [steam2, steam2b]);
     if (!row) return null;
-    const pos = await db.one(`SELECT COUNT(*) + 1 p FROM ${T()} WHERE \`value\` > ? AND \`lastconnect\` > 0`, [row.value]);
-    return decorate(row, Number(pos.p));
+    const pos = await db.one(`SELECT COUNT(*) + 1 p FROM ${T()} WHERE \`value\` > ?`, [row.value]);
+    return (await enrich([decorate(row, Number(pos.p))]))[0];
   } catch (e) {
     if (e.code === 'ER_NO_SUCH_TABLE') return null;
     throw e;
@@ -113,4 +142,32 @@ async function playerWeapons(steamid64) {
   }
 }
 
-module.exports = { top, playerStats, summary, topWeapons, topAces, playerWeapons, rankInfo };
+
+// Si el jugador ya entro a la web con Steam, mostramos su nombre y foto de Steam
+// (en lugar del nombre del juego) y marcamos si es VIP.
+async function enrich(rows) {
+  if (!rows.length) return rows;
+  const ids = rows.map((r) => r.steamid64).filter(Boolean);
+  const accs = ids.map((id) => steam.toAccountId(id));
+  const [users, vips] = await Promise.all([
+    db.query('SELECT steamid64, persona_name, avatar FROM web_users WHERE steamid64 IN (?)', [ids]).catch(() => []),
+    db.query('SELECT account_id, vip_group, expires FROM vip_users WHERE account_id IN (?) AND (expires = 0 OR expires > UNIX_TIMESTAMP())', [accs]).catch(() => []),
+  ]);
+  const u = new Map(users.map((x) => [x.steamid64, x]));
+  const v = new Map(vips.map((x) => [Number(x.account_id), x]));
+  for (const r of rows) {
+    const wu = u.get(r.steamid64);
+    r.gameName = r.name;
+    if (wu?.persona_name) r.name = wu.persona_name;
+    r.avatar = wu?.avatar || '';
+    const vv = v.get(steam.toAccountId(r.steamid64));
+    r.vip = vv ? String(vv.vip_group) : null;
+    r.staff = STAFF.get(r.steamid64) || null;
+    // clase del efecto del nombre: top 1/2/3 primero, luego staff
+    r.fx = r.pos <= 3 ? `fx-${r.pos}` : r.staff === 'Fundador' ? 'fx-founder' : r.staff ? 'fx-staff' : '';
+  }
+  return rows;
+}
+
+module.exports = {
+  ORDERS, TIERS, top, playerStats, summary, topWeapons, topAces, playerWeapons, rankInfo };

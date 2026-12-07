@@ -14,11 +14,15 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=1">
-  <script src="/js/app.js?v=1" defer></script>
+  <link rel="preload" href="/fonts/brunson.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="/js/boot.js?v=3"></script>
+  <link rel="stylesheet" href="/css/style.css?v=4">
+  <script src="/js/app.js?v=4" defer></script>
 </head>
 <body>
+<%- include('loader') %>
+<div class="cursor-dot" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"></div>
 <%- include('icons') %>
 <%- include('header') %>
 <main id="contenido">

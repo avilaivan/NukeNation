@@ -1,0 +1,73 @@
+<%#
+  Insignia de rango estilo CS (diseño propio, no usa arte de Valve).
+  Uso: include('partials/rank-emblem', { rank: p.rank, size: 'sm' | 'md' | 'lg' })
+  rank = { name, tier, index (1..18) }
+  Placa con extremos cortados + contenido por grupo:
+    silver  -> chevrons (1..6)      gold    -> estrellas (1..4)
+    mg      -> laurel + estrellas   eagle   -> alas (1..2 estrellas)
+    supreme -> alas + núcleo        global  -> globo + alas
+%>
+<%
+  const T = {
+    silver:  { a: '#eef3f8', b: '#8796a6', ink: '#1b2633', glow: 'rgba(200,215,230,.45)' },
+    gold:    { a: '#ffe7a3', b: '#c98f1c', ink: '#3a2606', glow: 'rgba(242,193,78,.5)' },
+    mg:      { a: '#b9f6ff', b: '#1e8fb4', ink: '#04202c', glow: 'rgba(67,226,255,.55)' },
+    eagle:   { a: '#9fd4ff', b: '#1d5fbf', ink: '#04122a', glow: 'rgba(47,168,255,.55)' },
+    supreme: { a: '#e3c4ff', b: '#7a32d6', ink: '#1d0636', glow: 'rgba(176,108,255,.55)' },
+    global:  { a: '#ffd0d6', b: '#d3233f', ink: '#2e040b', glow: 'rgba(255,93,115,.6)' },
+    none:    { a: '#5f7894', b: '#24476b', ink: '#8ea6bd', glow: 'transparent' },
+  };
+  const tier = (rank && T[rank.tier]) ? rank.tier : 'none';
+  const c = T[tier];
+  const idx = Number(rank && rank.index) || 1;
+  // posición dentro de su grupo
+  const groupStart = { silver: 1, gold: 7, mg: 11, eagle: 15, supreme: 17, global: 18, none: 0 }[tier];
+  const n = Math.max(1, idx - groupStart + 1);
+  const img = (typeof rankImages !== 'undefined' && rank && rank.index > 0) ? rankImages[rank.index] : null;
+  const uid = 'rk' + tier + idx + Math.random().toString(36).slice(2, 7);
+  const sz = { sm: [54, 22], md: [84, 34], lg: [132, 53] }[typeof size !== 'undefined' ? size : 'sm'] || [54, 22];
+  const star = (x, y, r) => {
+    let d = '';
+    for (let i = 0; i < 10; i++) {
+      const rr = i % 2 ? r * 0.45 : r;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      d += (i ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1);
+    }
+    return d + 'Z';
+  };
+%>
+<% if (img) { %><img class="rank-emblem" src="<%= img %>" width="<%= sz[0] %>" height="<%= sz[1] %>" alt="<%= rank.name %>" loading="lazy">
+<% } else { %>
+<svg class="rank-emblem" width="<%= sz[0] %>" height="<%= sz[1] %>" viewBox="0 0 120 48" role="img" aria-label="<%= rank ? rank.name : '' %>" style="filter:drop-shadow(0 0 6px <%= c.glow %>)">
+  <defs>
+    <linearGradient id="<%= uid %>" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="<%= c.a %>"/><stop offset=".55" stop-color="<%= c.b %>"/><stop offset="1" stop-color="<%= c.a %>" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+  <path d="M14 4H106L116 14V34L106 44H14L4 34V14Z" fill="#0b1522" stroke="url(#<%= uid %>)" stroke-width="3"/>
+  <path d="M18 9H102L110 17V31L102 39H18L10 31V17Z" fill="url(#<%= uid %>)" opacity=".18"/>
+  <g fill="url(#<%= uid %>)" stroke="<%= c.ink %>" stroke-width=".8" stroke-linejoin="round">
+  <% if (tier === 'none') { %>
+    <path d="M44 24H76" stroke="<%= c.ink %>" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+  <% } else if (tier === 'silver') { const k = Math.min(n, 6); const w = 12; const x0 = 60 - (k * w) / 2; for (let i = 0; i < k; i++) { const x = x0 + i * w; %>
+    <path d="M<%= x %> 12L<%= x + 9 %> 24L<%= x %> 36H<%= x + 5 %>L<%= x + 14 %> 24L<%= x + 5 %> 12Z"/>
+  <% } } else if (tier === 'gold') { const k = Math.min(n, 4); const gap = 20; const x0 = 60 - ((k - 1) * gap) / 2; for (let i = 0; i < k; i++) { %>
+    <path d="<%= star(x0 + i * gap, 24, 10) %>"/>
+  <% } } else if (tier === 'mg') { const k = Math.min(n, 4); %>
+    <path d="M22 34C14 28 14 18 22 12C19 19 19 27 26 34Z"/><path d="M98 34C106 28 106 18 98 12C101 19 101 27 94 34Z"/>
+    <% const gap = 15; const x0 = 60 - ((k - 1) * gap) / 2; for (let i = 0; i < k; i++) { %><path d="<%= star(x0 + i * gap, 24, 8) %>"/><% } %>
+  <% } else if (tier === 'eagle') { %>
+    <path d="M60 30L44 14L22 12L34 20L18 22L36 26L26 32L46 30Z"/><path d="M60 30L76 14L98 12L86 20L102 22L84 26L94 32L74 30Z"/>
+    <path d="M54 20H66L64 36H56Z"/>
+    <% if (n >= 2) { %><path d="<%= star(60, 13, 5) %>"/><% } %>
+  <% } else if (tier === 'supreme') { %>
+    <path d="M48 24L30 12L14 14L26 20L12 26L30 28L22 34L44 30Z"/><path d="M72 24L90 12L106 14L94 20L108 26L90 28L98 34L76 30Z"/>
+    <circle cx="60" cy="24" r="11"/><path d="<%= star(60, 24, 6) %>" fill="<%= c.ink %>"/>
+  <% } else { %>
+    <path d="M44 24L28 14L14 16L24 22L12 28L28 30L38 26Z"/><path d="M76 24L92 14L106 16L96 22L108 28L92 30L82 26Z"/>
+    <circle cx="60" cy="24" r="14"/>
+    <g fill="none" stroke="<%= c.ink %>" stroke-width="1.6"><ellipse cx="60" cy="24" rx="6" ry="14"/><path d="M46 24H74M48 17H72M48 31H72"/></g>
+  <% } %>
+  </g>
+</svg>
+<% } %>

@@ -41,11 +41,13 @@ router.get('/ranking', asyncH(async (req, res) => {
   const perPage = 50;
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const q = String(req.query.q || '').trim().slice(0, 40);
-  const order = ['value', 'kills', 'playtime', 'headshots'].includes(req.query.order) ? req.query.order : 'value';
-  const data = await ranking.top({ limit: perPage, offset: (page - 1) * perPage, search: q, order });
+  const order = Object.keys(ranking.ORDERS).includes(req.query.order) ? req.query.order : 'value';
+  const tier = ranking.TIERS.includes(req.query.tier) ? req.query.tier : '';
+  const active = [7, 30, 90].includes(Number(req.query.active)) ? Number(req.query.active) : 0;
+  const data = await ranking.top({ limit: perPage, offset: (page - 1) * perPage, search: q, order, tier, active });
   res.render('ranking', {
     title: 'Ranking | Nuke Nation', rows: data.rows, total: data.total, page,
-    pages: Math.max(1, Math.ceil(data.total / perPage)), q, order,
+    pages: Math.max(1, Math.ceil(data.total / perPage)), q, order, tier, active,
   });
 }));
 
@@ -70,8 +72,7 @@ router.get('/noticias', asyncH(async (req, res) => {
 
 // Perfil publico de cualquier jugador (SteamID64, STEAM_0:x:y o account id)
 router.get('/perfil/:id', asyncH(async (req, res) => {
-  let id = String(req.params.id);
-  if (!steam.isSteamId64(id)) id = steam.fromSteam2(id) || (/^\d{1,10}$/.test(id) ? steam.fromAccountId(Number(id)) : null);
+  const id = await steam.resolveAnyId(decodeURIComponent(String(req.params.id)));
   if (!id) return res.status(404).render('error', { title: 'Perfil no encontrado', message: 'SteamID inválido.' });
 
   const accountId = steam.toAccountId(id);

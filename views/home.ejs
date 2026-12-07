@@ -1,21 +1,47 @@
 <%- include('partials/head') %>
 
 <section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <h1 class="hero-title">Nuke Nation<span class="grad">CS:Source a 100 ticks</span></h1>
-      <p class="hero-copy">El servidor público argentino donde se juega Source como corresponde: staff presente todos los días, ranking con rangos y un VIP que se activa solo apenas pagás.</p>
-      <div class="hero-actions">
-        <a class="btn" href="steam://connect/<%= status.address %>"><svg aria-hidden="true"><use href="#i-play"/></svg>Conectarme ahora</a>
-        <a class="btn btn-ghost" href="/vip">Ver VIP Mítico</a>
-      </div>
-      <div class="hero-facts">
-        <div><strong><%= fmtNumber(summary.players) %></strong>jugadores en el ranking</div>
-        <div><strong><%= invite && invite.members ? fmtNumber(invite.members) : '800+' %></strong>miembros en Discord</div>
-        <div><strong><%= fmtNumber(summary.kills) %></strong>kills registradas</div>
-      </div>
+  <div class="hero-bg" aria-hidden="true"><img src="/img/art/nuke-scene.webp" alt=""></div>
+  <div class="wrap">
+    <div class="hero-meta">
+      <svg class="crosshair" aria-hidden="true"><use href="#i-crosshair"/></svg>
+      <div><strong>Counter-Strike: Source</strong>Servidor público argentino</div>
+      <div class="code">100 TICK</div>
     </div>
-    <%- include('partials/live-server', { status, showPlayers: true }) %>
+    <div class="hero-stage">
+      <h1 class="hero-title"><span class="l1">Nuke</span><span class="l2">Nation</span></h1>
+      <img class="hero-art" src="/img/art/nn-graffiti.webp" alt="" width="400" height="400">
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <p class="hero-copy">El servidor donde se juega Source como corresponde: <strong>staff presente todos los días</strong>, ranking con rangos y un VIP que se activa solo apenas pagás.</p>
+        <div class="hero-actions">
+          <a class="btn" href="steam://connect/<%= status.address %>"><svg aria-hidden="true"><use href="#i-play"/></svg>Conectarme ahora</a>
+          <a class="btn btn-ghost" href="/vip">Ver VIP Mítico</a>
+        </div>
+        <div class="hero-facts">
+          <div><strong data-count="<%= Number(summary.players) || 0 %>"><%= fmtNumber(summary.players) %></strong>jugadores en el ranking</div>
+          <div><strong><%= invite && invite.members ? fmtNumber(invite.members) : '800+' %></strong>miembros en Discord</div>
+          <div><strong data-count="<%= Number(summary.kills) || 0 %>"><%= fmtNumber(summary.kills) %></strong>kills registradas</div>
+        </div>
+      </div>
+      <%- include('partials/live-server', { status, showPlayers: true }) %>
+    </div>
+  </div>
+</section>
+
+<section class="ip-band" aria-label="Conectarse al servidor">
+  <div class="wrap">
+    <h2>Conectate</h2>
+    <div>
+      <div class="ip"><%= status.address %></div>
+      <div class="ip-meta"><span>Buenos Aires, Argentina</span><span><%= status.maxPlayers || 32 %> slots</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" data-copy="<%= status.address %>"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copiar IP</button>
+      <a class="btn" href="steam://connect/<%= status.address %>"><svg aria-hidden="true"><use href="#i-play"/></svg>Jugar</a>
+    </div>
   </div>
 </section>
 
@@ -23,19 +49,61 @@
   <div class="wrap">
     <div class="section-head">
       <div>
+        <h2>Top del servidor</h2>
+        <p>Los que más puntos sumaron en LevelRanks.</p>
+      </div>
+      <a href="/ranking">Ranking completo</a>
+    </div>
+    <% if (top.length) { %>
+      <div class="podium podium-top">
+        <% top.slice(0, 3).forEach((p) => { %><%- include('partials/top-card', { p }) %><% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty">El ranking se está sincronizando con el servidor.</div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <div class="vip-band">
+      <div>
+        <h2>VIP Mítico</h2>
+        <p class="muted" style="max-width:48ch;font-size:1.08rem">Slot reservado, colores de chat, estelas, paintball, láser en la AWP, neón y más. Entrás con Steam, pagás y el VIP queda activo en el servidor sin esperar a nadie.</p>
+        <div class="chips" style="margin:22px 0 28px">
+          <% benefits.slice(0, 7).forEach((b) => { %><span class="chip"><%= b.title %></span><% }) %>
+          <span class="chip">y <%= benefits.length - 7 %> más</span>
+        </div>
+        <a class="btn" href="/vip">Quiero ser VIP</a>
+      </div>
+      <div class="price-card">
+        <div class="muted small">Desde Argentina, con Mercado Pago</div>
+        <div class="price"><%= fmtMoney(price.priceArs, 'ARS') %></div>
+        <div class="muted small" style="margin-bottom:18px"><%= price.days %> días de VIP</div>
+        <div class="muted small">Desde el exterior, con PayPal</div>
+        <div class="price" style="font-size:2.6rem">US$ <%= price.priceUsd %></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
         <h2>Noticias</h2>
         <p>Lo último que anunciamos en el Discord.</p>
       </div>
-      <a href="/noticias">Ver todas las noticias</a>
+      <a href="/noticias">Ver todas</a>
     </div>
     <% if (news.length) { %>
       <div class="news-grid">
         <% news.forEach((n) => { %>
-          <article class="news-card bevel">
-            <% if (n.image) { %><img class="thumb" src="<%= n.image %>" alt="" loading="lazy"><% } %>
+          <article class="news-card">
+            <% if (n.image) { %><img class="thumb" src="<%= n.image %>" alt="" loading="lazy"><% } else { %><div class="thumb-art" aria-hidden="true"></div><% } %>
             <div class="body">
               <div class="news-meta"><% if (n.authorAvatar) { %><img src="<%= n.authorAvatar %>" alt=""><% } %><span><%= n.author %></span><span><%= timeAgo(n.date) %></span></div>
-              <h3><a class="player-link" href="/noticias#n-<%= n.id %>"><%= n.title %></a></h3>
+              <h3><a href="/noticias#n-<%= n.id %>"><%= n.title %></a></h3>
               <div class="news-excerpt"><%- n.html %></div>
             </div>
           </article>
@@ -49,62 +117,13 @@
 
 <section class="section" style="padding-top:0">
   <div class="wrap">
-    <div class="vip-band bevel">
+    <a class="discord-card" href="<%= invite.url %>" target="_blank" rel="noopener">
+      <% if (invite.icon) { %><img src="<%= invite.icon %>" alt=""><% } else { %><svg width="52" height="52" aria-hidden="true"><use href="#i-discord"/></svg><% } %>
       <div>
-        <h2>VIP Mítico</h2>
-        <p class="muted" style="max-width:52ch">Slot reservado, colores de chat, estelas, paintball, láser en la AWP, neón y más. Iniciás sesión con Steam, pagás y el VIP queda activo en el servidor sin esperar a nadie.</p>
-        <div class="chips" style="margin:20px 0 26px">
-          <% benefits.slice(0, 8).forEach((b) => { %><span class="chip bevel-sm"><%= b.title %></span><% }) %>
-          <span class="chip bevel-sm">y <%= benefits.length - 8 %> más</span>
-        </div>
-        <a class="btn" href="/vip">Quiero ser VIP</a>
-      </div>
-      <div>
-        <div class="price"><%= fmtMoney(price.priceArs, 'ARS') %> <small>ARS / <%= price.days %> días</small></div>
-        <p class="muted" style="margin:6px 0 18px">con Mercado Pago</p>
-        <div class="price" style="font-size:2rem">US$ <%= price.priceUsd %> <small>/ <%= price.days %> días</small></div>
-        <p class="muted" style="margin-top:6px">desde el exterior, con PayPal</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="padding-top:0">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <h2>Top del servidor</h2>
-        <p>Los cinco con más puntos en LevelRanks.</p>
-      </div>
-      <a href="/ranking">Ranking completo</a>
-    </div>
-    <% if (top.length) { %>
-      <div class="podium">
-        <% top.forEach((p) => { %>
-          <div class="podium-item bevel-sm">
-            <span class="pos pos-<%= p.pos %>">#<%= p.pos %></span>
-            <a class="player-link" href="/perfil/<%= p.steamid64 %>"><%= p.name %></a>
-            <span class="rank-badge tier-<%= p.rank.tier %>"><i></i><%= p.rank.name %></span>
-            <span class="pts"><%= fmtNumber(p.points) %> pts</span>
-            <span class="small muted"><%= p.kills %> kills · K/D <%= p.kd %></span>
-          </div>
-        <% }) %>
-      </div>
-    <% } else { %>
-      <div class="empty">El ranking se está sincronizando con el servidor.</div>
-    <% } %>
-  </div>
-</section>
-
-<section class="section" style="padding-top:0">
-  <div class="wrap">
-    <a class="discord-card bevel" href="<%= invite.url %>" target="_blank" rel="noopener">
-      <% if (invite.icon) { %><img src="<%= invite.icon %>" alt=""><% } else { %><svg width="48" height="48" aria-hidden="true"><use href="#i-discord"/></svg><% } %>
-      <div>
-        <strong style="font-family:var(--font-display);font-size:1.2rem">Sumate al Discord</strong>
+        <strong>Sumate al Discord</strong>
         <div class="muted small"><% if (invite.members) { %><%= fmtNumber(invite.online) %> conectados de <%= fmtNumber(invite.members) %> miembros. <% } %>Reportes, eventos, mixes y anuncios.</div>
       </div>
-      <span class="btn cta" style="background:#5865f2;color:#fff"><svg aria-hidden="true"><use href="#i-discord"/></svg>Unirme</span>
+      <span class="btn cta"><svg aria-hidden="true"><use href="#i-discord"/></svg>Unirme</span>
     </a>
   </div>
 </section>

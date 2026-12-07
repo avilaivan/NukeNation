@@ -117,7 +117,45 @@ async function getPlayerSummary(id) {
   return all[id] || null;
 }
 
+
+// Acepta cualquier formato y devuelve el SteamID64 (o null):
+//   76561199407612552 | STEAM_0:0:723673412 | [U:1:1447346824] | 1447346824 (account id)
+//   https://steamcommunity.com/profiles/76561199407612552 | https://steamcommunity.com/id/<vanity>
+async function resolveAnyId(input) {
+  const s = String(input || '').trim();
+  if (!s) return null;
+  if (isSteamId64(s)) return s;
+  const s2 = fromSteam2(s);
+  if (s2) return s2;
+  const s3 = /^\[?U:1:(\d+)\]?$/i.exec(s);
+  if (s3) return fromAccountId(Number(s3[1]));
+  const prof = /steamcommunity\.com\/profiles\/(7656119\d{10})/i.exec(s);
+  if (prof) return prof[1];
+  if (/^\d{1,10}$/.test(s) && Number(s) > 0) return fromAccountId(Number(s));
+  const vanity = /steamcommunity\.com\/id\/([\w-]{2,64})/i.exec(s);
+  if (vanity && config.steam.apiKey) {
+    try {
+      const r = await fetch(`https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key=${config.steam.apiKey}&vanityurl=${encodeURIComponent(vanity[1])}`);
+      const j = await r.json();
+      if (j?.response?.success === 1 && isSteamId64(j.response.steamid)) return j.response.steamid;
+    } catch (_) { /* sin red o key invalida */ }
+  }
+  return null;
+}
+
+// Todos los formatos de un mismo jugador (para mostrar y copiar)
+function allIds(steamid64) {
+  return {
+    steam2: toSteam2(steamid64, 'STEAM_0'),
+    steam3: toSteam3(steamid64),
+    steamid64: String(steamid64),
+    accountId: toAccountId(steamid64),
+    profileUrl: `https://steamcommunity.com/profiles/${steamid64}`,
+  };
+}
+
 module.exports = {
+  resolveAnyId, allIds,
   toAccountId, fromAccountId, toSteam2, fromSteam2, toSteam3, isSteamId64,
   loginUrl, verifyLogin, getPlayerSummaries, getPlayerSummary,
 };

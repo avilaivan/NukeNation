@@ -1,0 +1,15 @@
+<%# Pantalla de carga: se dibuja el contorno del logo NN y luego se rellena.
+    Se muestra completa en la primera visita de la sesión; después se saltea (public/js/boot.js).
+    Sin JavaScript se oculta sola por CSS. %>
+<div class="loader" aria-hidden="true" data-loader>
+  <svg class="loader-mark" viewBox="-6 -6 <%= nnLogo.w + 12 %> <%= nnLogo.h + 12 %>">
+    <defs>
+      <linearGradient id="nnLoaderGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#43e2ff"/><stop offset=".499" stop-color="#2fa8ff"/><stop offset=".5" stop-color="#eaf4fb"/><stop offset="1" stop-color="#eaf4fb"/>
+      </linearGradient>
+    </defs>
+    <path class="loader-fill" d="<%= nnLogo.d %>" fill="url(#nnLoaderGrad)" fill-rule="evenodd"/>
+    <path class="loader-stroke" d="<%= nnLogo.d %>" pathLength="1" fill="none" stroke="#43e2ff" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>
+  <div class="loader-bar"><i></i></div>
+</div>

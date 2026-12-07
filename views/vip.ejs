@@ -1,7 +1,11 @@
 <%- include('partials/head') %>
-<section class="page-head wrap">
-  <h1>VIP Mítico</h1>
-  <p>Bancá el servidor y llevate todos los efectos. El VIP se activa automáticamente en la base de datos del servidor apenas se aprueba tu pago.</p>
+<section class="wrap" style="padding-top:40px">
+  <div class="vip-showcase">
+    <div>
+      <h1 style="margin:0">VIP Mítico</h1>
+      <p style="max-width:56ch;color:#c9d8e6;margin:8px 0 0">Bancá el servidor y llevate todos los efectos. El VIP se activa solo en el servidor apenas se aprueba tu pago: <%= fmtMoney(price.priceArs, 'ARS') %> con Mercado Pago o US$ <%= price.priceUsd %> con PayPal.</p>
+    </div>
+  </div>
 </section>
 <section class="wrap vip-hero">
   <div>

@@ -45,4 +45,12 @@ function flagEmoji(cc) {
   return String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-module.exports = { fmtDate, timeAgo, fmtNumber, fmtMoney, fmtDuration, STATUS_LABEL, flagEmoji };
+// Píldora de puntos estilo "Premier": el color sube por franjas que arrancan en el primer
+// rango de cada grupo (ver src/data/ranks.js). La franja dorada corresponde a Élite Global.
+const { PREMIER_STEPS } = require('./data/ranks');
+function premierClass(points) {
+  const p = Number(points) || 0;
+  return PREMIER_STEPS.find(([min]) => p >= min)[1];
+}
+
+module.exports = { premierClass, fmtDate, timeAgo, fmtNumber, fmtMoney, fmtDuration, STATUS_LABEL, flagEmoji };

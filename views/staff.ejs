@@ -9,7 +9,7 @@
       <h2 style="font-size:1.4rem"><%= role === 'Admin' ? 'Administradores' : role === 'Head Admin' ? 'Head Admins' : 'Fundadores' %></h2>
       <div class="staff-grid">
         <% list.forEach((a) => { const s = a.steam; %>
-          <a class="staff-card bevel" href="<%= s ? s.profileUrl : 'https://steamcommunity.com/profiles/' + a.steamid64 %>" target="_blank" rel="noopener">
+          <a class="staff-card bevel<%= role === 'Fundador' ? ' founder' : '' %>" href="<%= s ? s.profileUrl : 'https://steamcommunity.com/profiles/' + a.steamid64 %>" target="_blank" rel="noopener">
             <img class="bevel-sm" src="<%= s ? s.avatar : '/img/logo-mark.png' %>" alt="" loading="lazy">
             <div class="who">
               <strong><%= s ? s.name : a.alias %></strong>

@@ -1,19 +1,20 @@
 <%# Panel del servidor en vivo. Se refresca solo via /api/status (public/js/app.js) %>
-<div class="live bevel" data-live>
+<div class="live" data-live>
   <div class="live-top">
     <span class="status-dot <%= status.online ? '' : 'off' %>" data-live-state><%= status.online ? 'En línea' : 'Sin respuesta' %></span>
-    <span class="live-name">CS:Source · 100 ticks</span>
+    <span class="live-name">Mapa actual</span>
   </div>
-  <div class="muted small">Mapa actual</div>
-  <div class="live-map" data-live-map><%= status.map %></div>
-  <div class="live-count">
-    <b data-live-players><%= status.players %></b><span>/ <span data-live-max><%= status.maxPlayers %></span> jugadores</span>
+  <div class="live-row">
+    <div class="live-map <%= String(status.map || '').length > 14 ? 'long' : '' %>" data-live-map><%= status.map %></div>
+    <div class="live-count">
+      <b data-live-players><%= status.players %></b><span>/ <span data-live-max><%= status.maxPlayers %></span> jugadores</span>
+    </div>
   </div>
   <div class="meter" aria-hidden="true"><i data-live-meter style="width:<%= status.maxPlayers ? Math.round(status.players / status.maxPlayers * 100) : 0 %>%"></i></div>
   <div class="connect">
-    <code data-copy-source><%= status.address %></code>
-    <button class="btn btn-ghost" type="button" data-copy="<%= status.address %>" aria-label="Copiar IP del servidor"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copiar</button>
-    <a class="btn" href="steam://connect/<%= status.address %>"><svg aria-hidden="true"><use href="#i-play"/></svg>Jugar</a>
+    <code data-copy-source title="<%= status.address %>"><%= status.address %></code>
+    <button class="btn btn-ghost btn-sm" type="button" data-copy="<%= status.address %>" aria-label="Copiar IP del servidor"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copiar</button>
+    <a class="btn btn-sm" href="steam://connect/<%= status.address %>"><svg aria-hidden="true"><use href="#i-play"/></svg>Jugar</a>
   </div>
   <% if (typeof showPlayers !== 'undefined' && showPlayers) { %>
     <ul class="players" data-live-list aria-label="Jugadores conectados">

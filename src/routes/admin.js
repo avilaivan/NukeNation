@@ -28,17 +28,8 @@ router.get('/', asyncH(async (req, res) => {
   });
 }));
 
-function parseTarget(input) {
-  const s = String(input || '').trim();
-  if (steam.isSteamId64(s)) return s;
-  const fromS2 = steam.fromSteam2(s);
-  if (fromS2) return fromS2;
-  const m = /profiles\/(7656119\d{10})/.exec(s);
-  return m ? m[1] : null;
-}
-
 router.post('/vip', asyncH(async (req, res) => {
-  const sid = parseTarget(req.body.target);
+  const sid = await steam.resolveAnyId(req.body.target);
   if (!sid) {
     flash(req, 'error', 'SteamID inválido. Usá SteamID64, STEAM_0:X:Y o link de perfil.');
     return res.redirect('/admin');

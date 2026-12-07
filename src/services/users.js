@@ -7,12 +7,12 @@ async function upsertFromSteam(steamid64) {
   const s = await steam.getPlayerSummary(steamid64);
   const accountId = steam.toAccountId(steamid64);
   await db.query(
-    `INSERT INTO web_users (steamid64, account_id, persona_name, avatar, profile_url, country, last_login)
-     VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())
-     ON DUPLICATE KEY UPDATE persona_name = IF(VALUES(persona_name) = '', web_users.persona_name, VALUES(persona_name)),
+    `INSERT INTO web_users (steamid64, account_id, steam2, persona_name, avatar, profile_url, country, last_login)
+     VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())
+     ON DUPLICATE KEY UPDATE steam2 = VALUES(steam2), persona_name = IF(VALUES(persona_name) = '', web_users.persona_name, VALUES(persona_name)),
        avatar = IF(VALUES(avatar) = '', web_users.avatar, VALUES(avatar)), profile_url = IF(VALUES(profile_url) = '', web_users.profile_url, VALUES(profile_url)),
        country = COALESCE(VALUES(country), web_users.country), last_login = UTC_TIMESTAMP()`,
-    [steamid64, accountId, s?.name || '', s?.avatar || '', s?.profileUrl || `https://steamcommunity.com/profiles/${steamid64}`, s?.country || null],
+    [steamid64, accountId, steam.toSteam2(steamid64, config.clientprefsSteamPrefix || 'STEAM_0'), s?.name || '', s?.avatar || '', s?.profileUrl || `https://steamcommunity.com/profiles/${steamid64}`, s?.country || null],
   );
   return getUser(steamid64);
 }

@@ -67,3 +67,4 @@ Ver [docs/SERVIDOR.md](docs/SERVIDOR.md): `databases.cfg` nuevo, plugins parchea
 - `.env` nunca se sube (está en `.gitignore`).
 - Los pagos se validan contra la API del proveedor (monto, moneda, estado) y la entrega es idempotente: un pago no puede dar VIP dos veces.
 - Firma HMAC en webhooks de Mercado Pago y verificación de firma en PayPal.
+- Detalle completo (usuario de MySQL con permisos mínimos, manejo de credenciales, deploy): [docs/SEGURIDAD.md](docs/SEGURIDAD.md).

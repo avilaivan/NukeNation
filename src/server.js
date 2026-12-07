@@ -18,7 +18,19 @@ app.set('trust proxy', 1); // Render esta detras de un proxy (necesario para coo
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 app.disable('x-powered-by');
-Object.assign(app.locals, helpers, { config });
+// Contorno vectorial del logo NN (pantalla de carga) e imágenes de rango opcionales
+const [logoSize, logoPath] = require('fs').readFileSync(path.join(__dirname, 'data', 'nn-logo-path.txt'), 'utf8').split(/\r?\n/);
+const [logoW, logoH] = logoSize.trim().split(' ').map(Number);
+// Si se colocan imágenes propias en public/img/ranks/<1..18>.(png|webp|svg) se usan en lugar de las insignias SVG
+const rankImages = {};
+const ranksDir = path.join(__dirname, '..', 'public', 'img', 'ranks');
+if (require('fs').existsSync(ranksDir)) {
+  for (const f of require('fs').readdirSync(ranksDir)) {
+    const m = /^(\d{1,2})\.(png|webp|svg)$/i.exec(f);
+    if (m) rankImages[Number(m[1])] = `/img/ranks/${f}`;
+  }
+}
+Object.assign(app.locals, helpers, { config, nnLogo: { w: logoW, h: logoH, d: logoPath.trim() }, rankImages });
 
 app.use(helmet({
   contentSecurityPolicy: {
@@ -95,6 +107,17 @@ app.use((err, req, res, next) => {
 });
 
 async function start() {
+  // En producción no se arranca con secretos por defecto o vacíos
+  if (config.isProd) {
+    const faltan = [];
+    if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) faltan.push('SESSION_SECRET (mínimo 32 caracteres)');
+    if (!process.env.DB_PASSWORD) faltan.push('DB_PASSWORD');
+    if (!/^https:\/\//.test(config.baseUrl)) faltan.push('BASE_URL con https://');
+    if (faltan.length) {
+      console.error(`[config] faltan variables de entorno en producción: ${faltan.join(', ')}`);
+      process.exit(1);
+    }
+  }
   try {
     const n = await migrate();
     console.log(`[db] esquema OK (${n} sentencias)`);

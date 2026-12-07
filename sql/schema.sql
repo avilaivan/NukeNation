@@ -8,6 +8,7 @@
 CREATE TABLE IF NOT EXISTS `web_users` (
   `steamid64`     VARCHAR(20)  NOT NULL,
   `account_id`    INT UNSIGNED NOT NULL,
+  `steam2`        VARCHAR(32)  NOT NULL DEFAULT '',  -- STEAM_0:Y:Z (formato del servidor)
   `persona_name`  VARCHAR(64)  NOT NULL DEFAULT '',
   `avatar`        VARCHAR(255) NOT NULL DEFAULT '',
   `profile_url`   VARCHAR(255) NOT NULL DEFAULT '',
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS `web_orders` (
   `public_id`            CHAR(24)     NOT NULL,
   `steamid64`            VARCHAR(20)  NOT NULL,
   `account_id`           INT UNSIGNED NOT NULL,
+  `steam2`               VARCHAR(32)  NOT NULL DEFAULT '',  -- STEAM_0:Y:Z
   `provider`             ENUM('mercadopago','paypal','manual') NOT NULL,
   `currency`             CHAR(3)      NOT NULL,
   `amount`               DECIMAL(10,2) NOT NULL,
