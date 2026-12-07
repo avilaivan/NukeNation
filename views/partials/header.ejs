@@ -1,0 +1,33 @@
+<header class="site-header">
+  <nav class="wrap nav" data-nav aria-label="Principal">
+    <a class="brand" href="/" aria-label="Nuke Nation, inicio">
+      <img src="/img/logo-mark.png" alt="" width="42" height="38">
+      <span>Nuke <b>Nation</b></span>
+    </a>
+    <ul class="nav-links">
+      <% const links = [['/', 'Inicio'], ['/servidor', 'Servidor'], ['/ranking', 'Ranking'], ['/noticias', 'Noticias'], ['/staff', 'Staff'], ['/reglas', 'Reglas'], ['/vip', 'VIP']]; %>
+      <% links.forEach(([href, label]) => { const active = href === '/' ? path === '/' : path.startsWith(href); %>
+        <li><a href="<%= href %>" <%- active ? 'aria-current="page"' : '' %> class="<%= href === '/vip' ? 'nav-vip' : '' %>"><%= label %></a></li>
+      <% }) %>
+      <% if (isStaff) { %><li><a href="/topweapon" <%- path.startsWith('/topweapon') ? 'aria-current="page"' : '' %>>TopWeapon</a></li><% } %>
+    </ul>
+    <div class="nav-right">
+      <% if (user) { %>
+        <div class="user-menu" data-menu>
+          <button class="user-chip bevel-sm" type="button" aria-haspopup="true" aria-expanded="false" data-menu-btn style="border:0;cursor:pointer;font:inherit">
+            <img src="<%= user.avatar || '/img/logo-mark.png' %>" alt="" class="bevel-sm"><span><%= user.name %></span>
+          </button>
+          <div class="user-menu-panel bevel-sm">
+            <a href="/perfil/<%= user.steamid64 %>">Mi perfil</a>
+            <a href="/mi-vip">Mi VIP y efectos</a>
+            <% if (isAdmin) { %><a href="/admin">Panel admin</a><% } %>
+            <form method="post" action="/auth/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit">Cerrar sesión</button></form>
+          </div>
+        </div>
+      <% } else { %>
+        <a class="btn btn-steam btn-sm" href="/auth/steam"><svg aria-hidden="true"><use href="#i-steam"/></svg>Entrar con Steam</a>
+      <% } %>
+      <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" data-nav-toggle><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </nav>
+</header>

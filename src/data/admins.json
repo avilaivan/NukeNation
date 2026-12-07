@@ -1,0 +1,101 @@
+[
+  {
+    "alias": "lucio",
+    "steam2": "STEAM_0:0:578806017",
+    "steamid64": "76561199117877762",
+    "flags": "z",
+    "immunity": 99,
+    "role": "Fundador",
+    "visible": true
+  },
+  {
+    "alias": "lucio1",
+    "steam2": "STEAM_0:1:411084399",
+    "steamid64": "76561198782434527",
+    "flags": "z",
+    "immunity": 99,
+    "role": "Fundador",
+    "visible": true
+  },
+  {
+    "alias": "Papas",
+    "steam2": "STEAM_0:1:442678214",
+    "steamid64": "76561198845622157",
+    "flags": "z",
+    "immunity": 80,
+    "role": "Head Admin",
+    "visible": true
+  },
+  {
+    "alias": "Mateo",
+    "steam2": "STEAM_0:0:635311129",
+    "steamid64": "76561199230887986",
+    "flags": "z",
+    "immunity": 80,
+    "role": "Head Admin",
+    "visible": true
+  },
+  {
+    "alias": "Resko",
+    "steam2": "STEAM_0:1:556065303",
+    "steamid64": "76561199072396335",
+    "flags": "abcdkepqrgtjlmno",
+    "immunity": 80,
+    "role": "Admin",
+    "visible": true
+  },
+  {
+    "alias": "flaco",
+    "steam2": "STEAM_0:1:198295488",
+    "steamid64": "76561198356856705",
+    "flags": "abcdekpqgrtjlmno",
+    "immunity": 50,
+    "role": "Admin",
+    "visible": true
+  },
+  {
+    "alias": "agusterra",
+    "steam2": "STEAM_0:0:57982707",
+    "steamid64": "76561198076231142",
+    "flags": "abcdekpqgrtjlmno",
+    "immunity": 50,
+    "role": "Admin",
+    "visible": true
+  },
+  {
+    "alias": "tisap",
+    "steam2": "STEAM_0:0:569072769",
+    "steamid64": "76561199098411266",
+    "flags": "abcdekpqgrtjlmno",
+    "immunity": 50,
+    "role": "Admin",
+    "visible": true
+  },
+  {
+    "alias": "lukitas",
+    "steam2": "STEAM_0:1:919740409",
+    "steamid64": "76561199799746547",
+    "flags": "abcdekpqgrtjlmno",
+    "immunity": 80,
+    "role": "Admin",
+    "visible": true
+  },
+  {
+    "alias": "nym",
+    "steam2": "STEAM_0:0:921104832",
+    "steamid64": "76561199802475392",
+    "flags": "abcdekpqgrtjlmnos",
+    "immunity": 80,
+    "role": "Admin",
+    "visible": true
+  },
+  {
+    "alias": "mateo22",
+    "steam2": "STEAM_0:0:378331562",
+    "steamid64": "76561198716928852",
+    "flags": "abcdekpqgrtjlmnos",
+    "immunity": 80,
+    "role": "Admin",
+    "visible": true
+  }
+]

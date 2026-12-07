@@ -1,0 +1,44 @@
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><img src="/img/logo-mark.png" alt="" width="42" height="38"><span>Nuke <b>Nation</b></span></a>
+        <p style="margin-top:14px;max-width:38ch">Comunidad argentina de Counter-Strike: Source y CS:GO. Servidor público a 100 ticks, staff presente y Discord activo.</p>
+        <p class="mono" style="color:var(--frost)"><%= config.server.host %>:<%= config.server.port %></p>
+      </div>
+      <div>
+        <h4>Jugar</h4>
+        <ul>
+          <li><a href="steam://connect/<%= config.server.host %>:<%= config.server.port %>">Conectarse al servidor</a></li>
+          <li><a href="/servidor">Estado en vivo</a></li>
+          <li><a href="/ranking">Ranking</a></li>
+          <li><a href="/reglas">Reglas</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>VIP</h4>
+        <ul>
+          <li><a href="/vip">Beneficios y precio</a></li>
+          <li><a href="/mi-vip">Mis efectos</a></li>
+          <li><a href="/vip#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Comunidad</h4>
+        <ul>
+          <li><a href="https://discord.gg/<%= config.discord.invite %>" target="_blank" rel="noopener">Discord</a></li>
+          <li><a href="/noticias">Noticias</a></li>
+          <li><a href="/staff">Staff</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <%= new Date().getFullYear() %> Nuke Nation. Servidor hosteado por GarryHost.</span>
+      <span>No afiliado a Valve Corporation. Counter-Strike y Steam son marcas de Valve.</span>
+    </div>
+  </div>
+</footer>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+</body>
+</html>

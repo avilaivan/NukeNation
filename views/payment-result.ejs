@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<section class="wrap">
+  <% const ok = order.status === 'approved'; const bad = ['rejected','cancelled','expired'].includes(order.status); %>
+  <div class="result bevel <%= ok ? 'ok' : bad ? 'bad' : '' %>" data-order="<%= order.public_id %>" data-order-status="<%= order.status %>">
+    <svg class="icon" aria-hidden="true"><use href="#i-<%= ok ? 'check' : bad ? 'x' : 'clock' %>"/></svg>
+    <% if (ok) { %>
+      <h1 style="font-size:2rem">¡Listo, ya sos VIP!</h1>
+      <p class="muted">Acreditamos <%= order.days %> días de VIP <%= order.vip_group %>.
+        <% if (current.active && !current.permanent) { %>Tu VIP vence el <strong style="color:var(--frost)"><%= fmtDate(current.expires, true) %></strong>.<% } %></p>
+      <p class="muted">Si estás en el servidor, escribí <span class="mono">retry</span> en la consola para activarlo.</p>
+      <div class="form-inline" style="justify-content:center"><a class="btn" href="/mi-vip">Configurar mis efectos</a><a class="btn btn-ghost" href="steam://connect/<%= config.server.host %>:<%= config.server.port %>">Ir al servidor</a></div>
+    <% } else if (bad) { %>
+      <h1 style="font-size:2rem">El pago no se completó</h1>
+      <p class="muted">Estado: <%= STATUS_LABEL[order.status] %>. No se acreditó VIP. Si te cobraron, escribinos en Discord con el código de abajo.</p>
+      <a class="btn" href="/vip">Intentar de nuevo</a>
+    <% } else { %>
+      <h1 style="font-size:2rem">Estamos confirmando tu pago</h1>
+      <p class="muted">Esto suele tardar unos segundos. La página se actualiza sola.</p>
+    <% } %>
+    <p class="small muted" style="margin-top:22px">Código de compra: <span class="mono"><%= order.public_id %></span></p>
+  </div>
+</section>
+<%- include('partials/footer') %>

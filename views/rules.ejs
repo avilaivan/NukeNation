@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<section class="page-head wrap">
+  <h1>Reglas</h1>
+  <p>Reglas de los servidores de Counter-Strike: Source y Counter-Strike: Global Offensive de Nuke Nation. Entrar al servidor implica aceptarlas.</p>
+</section>
+<section class="wrap">
+  <ol class="rules">
+    <% rules.forEach((r) => { %>
+      <li class="<%= r.severe ? 'severe' : '' %>"><div><h3><%= r.title %></h3><p><%= r.text %></p></div></li>
+    <% }) %>
+  </ol>
+  <div class="notice" style="max-width:820px;margin-top:28px"><%= footer %></div>
+  <p style="max-width:820px;font-size:1.1rem">Disfrutá del juego. Respetá a los demás jugadores, jugá limpio y ayudá a mantener un ambiente agradable para todos.</p>
+</section>
+<%- include('partials/footer') %>

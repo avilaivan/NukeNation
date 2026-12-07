@@ -1,0 +1,58 @@
+# Blueprint de Render: conecta el repo y Render crea el servicio con esta config.
+# Cada push a la rama main redeploya automaticamente.
+services:
+  - type: web
+    name: nukenation-web
+    runtime: node
+    plan: starter            # el plan free "duerme" y pierde webhooks: usar starter o superior
+    region: oregon
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: BASE_URL
+        sync: false
+      - key: DB_HOST
+        value: 45.235.98.238
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: STEAM_API_KEY
+        sync: false
+      - key: GAME_SERVER_HOST
+        value: 45.235.98.240
+      - key: GAME_SERVER_PORT
+        value: "27055"
+      - key: VIP_PRICE_ARS
+        value: "2000"
+      - key: VIP_PRICE_USD
+        value: "3"
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: PAYPAL_MODE
+        value: live
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_WEBHOOK_ID
+        sync: false
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: DISCORD_NEWS_CHANNEL_ID
+        sync: false

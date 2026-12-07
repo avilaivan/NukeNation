@@ -1,0 +1,119 @@
+<%- include('partials/head') %>
+<section class="page-head wrap">
+  <h1>Mi VIP</h1>
+  <p>Activá, desactivá y personalizá cada efecto. Los cambios se guardan en el servidor y se aplican la próxima vez que te conectes (o escribiendo <span class="mono">retry</span> en consola).</p>
+</section>
+
+<section class="wrap" style="display:grid;gap:24px">
+  <div class="vip-status bevel">
+    <div>
+      <div class="muted small">Estado</div>
+      <% if (current.active) { %>
+        <div class="big">VIP <%= current.group %></div>
+        <div class="muted"><%= current.permanent ? 'Permanente' : `Vence el ${fmtDate(current.expires, true)} (${current.daysLeft} días)` %></div>
+      <% } else { %>
+        <div class="big" style="color:var(--muted)">Sin VIP</div>
+        <div class="muted">Podés configurar todo una vez que tengas VIP activo.</div>
+      <% } %>
+    </div>
+    <div>
+      <div class="muted small">Nivel</div>
+      <div class="big" style="color:<%= level.color %>"><%= level.name %></div>
+      <div class="muted"><%= level.months %> meses acumulados</div>
+    </div>
+    <div class="form-inline">
+      <% if (!current.permanent) { %><a class="btn" href="/vip"><%= current.active ? 'Sumar 1 mes' : 'Comprar VIP' %></a><% } %>
+      <a class="btn btn-ghost" href="/perfil/<%= user.steamid64 %>">Ver mi perfil</a>
+    </div>
+  </div>
+
+  <% if (pending) { %>
+    <div class="notice warn">Tenés una compra pendiente (<%= pending.public_id %>). <a href="/vip">Continuar o cancelar</a>.</div>
+  <% } %>
+
+  <% const locked = !current.active; %>
+  <fieldset style="border:0;padding:0;margin:0" <%= locked ? 'disabled' : '' %>>
+
+  <!-- Custom Chat Colors -->
+  <form class="module bevel wide" id="mod-ccc" method="post" action="/mi-vip/ccc" data-ccc>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="module-head">
+      <div><h3>Colores de chat y tag</h3><span class="cmd">!sm_ccc en el servidor</span></div>
+      <label class="switch"><input type="checkbox" name="enabled" <%= ccc.enabled ? 'checked' : '' %>><span class="track"></span>Activo</label>
+    </div>
+    <div class="ccc-grid" style="margin-top:14px">
+      <div>
+        <div class="form-row">
+          <label for="ccc-prefix">Tag personalizado (máx. 20 caracteres)</label>
+          <input class="input" id="ccc-prefix" name="prefix" maxlength="20" value="<%= ccc.prefix %>" placeholder="[NUKE]" data-pv-in="prefix">
+        </div>
+        <% [['prefix_color','use_prefix','Color del tag', ccc.prefixColor], ['name','use_name','Color del nombre', ccc.name], ['chat','use_chat','Color del texto', ccc.chat]].forEach(([field, use, label, val]) => { %>
+          <div class="color-row">
+            <label class="switch"><input type="checkbox" name="<%= use %>" <%= val ? 'checked' : '' %> data-pv-use="<%= field %>"><span class="track"></span><%= label %></label>
+            <input type="color" name="<%= field %>" value="<%= val || '#43E2FF' %>" aria-label="<%= label %>" data-pv-in="<%= field %>">
+          </div>
+        <% }) %>
+        <div class="presets" aria-label="Colores rápidos">
+          <% ccc.presets.forEach(([n, hex]) => { %><button type="button" title="<%= n %>" style="background:#<%= hex %>" data-preset="#<%= hex %>"></button><% }) %>
+        </div>
+        <p class="small muted">Elegí un campo de color y tocá un color rápido para aplicarlo.</p>
+      </div>
+      <div>
+        <div class="muted small" style="margin-bottom:8px">Así se ve en el chat</div>
+        <div class="chat-preview" data-pv>
+          <span class="pv-prefix" data-pv-prefix></span><span data-pv-name><%= user.name %></span><span style="color:#fff"> : </span><span data-pv-chat>gg wp, nos vemos en de_dust2</span>
+        </div>
+        <button class="btn" type="submit" style="margin-top:18px">Guardar colores</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="modules" style="margin-top:18px">
+    <% modules.forEach((m) => { %>
+      <form class="module bevel <%= m.type === 'texture' ? 'wide' : '' %>" id="mod-<%= m.key %>" method="post" action="/mi-vip/modulo/<%= m.key %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="module-head">
+          <div><h3><%= m.title %></h3><span class="cmd"><%= m.command %> en el servidor</span></div>
+          <label class="switch"><input type="checkbox" name="enabled" <%= m.enabled ? 'checked' : '' %>><span class="track"></span>Activo</label>
+        </div>
+        <p class="small muted" style="margin:6px 0 0"><%= m.desc %></p>
+
+        <% if (m.type === 'color' || m.type === 'list') { %>
+          <% if (m.options.length) { %>
+          <div class="options" role="radiogroup" aria-label="<%= m.title %>">
+            <% m.options.forEach((o) => { %>
+              <label class="opt"><input type="radio" name="value" value="<%= o.value %>" <%= m.value === o.value ? 'checked' : '' %>><span class="sw bevel-sm"><% if (o.swatch) { %><i style="--c:<%= o.swatch %>"></i><% } %><%= o.name %></span></label>
+            <% }) %>
+          </div>
+          <% } else { %><p class="small muted">Las opciones se cargan desde la configuración del servidor. Mientras tanto elegilas con <%= m.command %>.</p><% } %>
+        <% } else if (m.type === 'texture') { %>
+          <% if (m.options.length > 12) { %><input class="input" type="search" placeholder="Buscar textura..." data-tex-filter style="margin-top:14px;width:100%;max-width:320px" aria-label="Buscar textura"><% } %>
+          <div class="tex-grid" role="radiogroup" aria-label="<%= m.title %>">
+            <% m.options.forEach((o) => { %>
+              <label class="tex" data-name="<%= o.name.toLowerCase() %>">
+                <input type="radio" name="value" value="<%= o.value %>" <%= m.value === o.value ? 'checked' : '' %>>
+                <span class="box bevel-sm"><img src="/img/<%= m.imageDir %>/<%= o.image || o.name %>.png" alt="" loading="lazy"></span>
+                <small><%= o.name %></small>
+              </label>
+            <% }) %>
+          </div>
+        <% } %>
+        <button class="btn btn-sm" type="submit" style="margin-top:<%= m.type === 'toggle' ? '16px' : '0' %>">Guardar</button>
+      </form>
+    <% }) %>
+  </div>
+  </fieldset>
+
+  <% if (orders.length) { %>
+  <div>
+    <h2 style="font-size:1.4rem;margin-top:24px">Mis compras</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Fecha</th><th>Código</th><th>Medio</th><th class="num">Monto</th><th>Estado</th></tr></thead>
+      <tbody><% orders.forEach((o) => { %>
+        <tr><td><%= fmtDate(o.created_at, true) %></td><td class="mono"><a href="/pago/resultado/<%= o.public_id %>"><%= o.public_id %></a></td><td><%= o.provider === 'paypal' ? 'PayPal' : o.provider === 'mercadopago' ? 'Mercado Pago' : 'Manual' %></td><td class="num"><%= fmtMoney(o.amount, o.currency) %></td><td><span class="badge badge-<%= o.status %>"><%= STATUS_LABEL[o.status] %></span></td></tr>
+      <% }) %></tbody>
+    </table></div>
+  </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

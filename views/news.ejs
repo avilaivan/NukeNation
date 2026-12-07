@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<section class="page-head wrap">
+  <h1>Noticias</h1>
+  <p>Los anuncios oficiales de Nuke Nation. Se publican primero en el canal de anuncios del Discord.</p>
+</section>
+<section class="wrap news-full">
+  <% if (!news.length) { %><div class="empty">Todavía no hay noticias.</div><% } %>
+  <% news.forEach((n) => { %>
+    <article class="news-item" id="n-<%= n.id %>">
+      <div class="news-meta"><% if (n.authorAvatar) { %><img src="<%= n.authorAvatar %>" alt=""><% } %><span><%= n.author %></span><span><%= fmtDate(n.date, true) %></span><span class="source-tag"><%= n.source === 'discord' ? 'Discord' : 'Web' %></span></div>
+      <h2 style="margin-top:10px"><%= n.title %></h2>
+      <% if (n.image) { %><img class="hero-img bevel" src="<%= n.image %>" alt="" loading="lazy"><% } %>
+      <div class="content"><%- n.html %></div>
+      <div style="display:flex;gap:16px;margin-top:12px">
+        <% if (n.url) { %><a class="small" href="<%= n.url %>" target="_blank" rel="noopener">Ver en Discord</a><% } %>
+        <% if (isAdmin && n.source === 'web') { %>
+          <form method="post" action="/admin/noticias/<%= String(n.id).slice(1) %>/borrar"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike small" type="submit">Eliminar</button></form>
+        <% } %>
+      </div>
+    </article>
+  <% }) %>
+</section>
+<%- include('partials/footer') %>

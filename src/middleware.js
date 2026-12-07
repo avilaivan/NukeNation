@@ -1,0 +1,50 @@
+const crypto = require('crypto');
+const users = require('./services/users');
+
+// Token CSRF por sesion para todos los formularios POST (los webhooks quedan fuera)
+function csrf(req, res, next) {
+  if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString('hex');
+  res.locals.csrf = req.session.csrf;
+  if (req.method === 'POST') {
+    const sent = req.body?._csrf || req.get('x-csrf-token');
+    const a = Buffer.from(String(sent || ''));
+    const b = Buffer.from(req.session.csrf);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return res.status(403).render('error', { title: 'Sesión expirada', message: 'El formulario expiró. Volvé a intentarlo.' });
+    }
+  }
+  next();
+}
+
+function locals(req, res, next) {
+  res.locals.user = req.session.user || null;
+  res.locals.isAdmin = !!(req.session.user && users.isWebAdmin(req.session.user.steamid64));
+  res.locals.isStaff = !!(req.session.user && users.isStaff(req.session.user.steamid64));
+  res.locals.path = req.path;
+  res.locals.flash = req.session.flash || null;
+  delete req.session.flash;
+  next();
+}
+
+function flash(req, type, message) {
+  req.session.flash = { type, message };
+}
+
+function requireLogin(req, res, next) {
+  if (!req.session.user) {
+    req.session.returnTo = req.originalUrl;
+    return res.redirect('/auth/steam');
+  }
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.session.user || !users.isWebAdmin(req.session.user.steamid64)) {
+    return res.status(404).render('error', { title: 'No encontrado', message: 'La página no existe.' });
+  }
+  next();
+}
+
+const asyncH = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+module.exports = { csrf, locals, flash, requireLogin, requireAdmin, asyncH };

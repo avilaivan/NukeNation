@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<section class="page-head wrap">
+  <h1>Staff</h1>
+  <p>Quienes mantienen el servidor y la comunidad. Tocá cualquier tarjeta para ver su perfil de Steam.</p>
+</section>
+<section class="wrap">
+  <% ['Fundador', 'Head Admin', 'Admin'].forEach((role) => { const list = staff.filter((s) => s.role === role); if (!list.length) return; %>
+    <div class="staff-group">
+      <h2 style="font-size:1.4rem"><%= role === 'Admin' ? 'Administradores' : role === 'Head Admin' ? 'Head Admins' : 'Fundadores' %></h2>
+      <div class="staff-grid">
+        <% list.forEach((a) => { const s = a.steam; %>
+          <a class="staff-card bevel" href="<%= s ? s.profileUrl : 'https://steamcommunity.com/profiles/' + a.steamid64 %>" target="_blank" rel="noopener">
+            <img class="bevel-sm" src="<%= s ? s.avatar : '/img/logo-mark.png' %>" alt="" loading="lazy">
+            <div class="who">
+              <strong><%= s ? s.name : a.alias %></strong>
+              <div class="role <%= role === 'Fundador' ? 'role-fundador' : '' %>"><%= role %></div>
+              <div class="small muted"><span class="online-dot <%= s && s.inGame ? 'game' : s && s.online ? 'on' : '' %>"></span><%= s && s.inGame ? 'Jugando CS:S' : s && s.online ? 'En línea en Steam' : 'Desconectado' %></div>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  <% }) %>
+  <p class="muted small">¿Querés reportar a alguien? Usá <span class="mono">!report</span> en el servidor o abrí un ticket en Discord.</p>
+</section>
+<%- include('partials/footer') %>

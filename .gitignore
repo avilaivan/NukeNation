@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+# Archivos del servidor con datos reales (no subir)
+game-config/sqlite/
+game-config/modules/*.ini
+game-config/modules/*.cfg
+.DS_Store
+Thumbs.db

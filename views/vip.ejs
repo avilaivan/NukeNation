@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<section class="page-head wrap">
+  <h1>VIP Mítico</h1>
+  <p>Bancá el servidor y llevate todos los efectos. El VIP se activa automáticamente en la base de datos del servidor apenas se aprueba tu pago.</p>
+</section>
+<section class="wrap vip-hero">
+  <div>
+    <div class="benefits">
+      <% benefits.forEach((b) => { %>
+        <div class="benefit">
+          <svg aria-hidden="true"><use href="#i-<%= b.icon %>"/></svg>
+          <div><strong><%= b.title %></strong><span><%= b.text %></span></div>
+        </div>
+      <% }) %>
+    </div>
+
+    <h2 style="margin-top:56px" id="como-funciona">Cómo funciona</h2>
+    <ol class="rules" style="max-width:none">
+      <li><div><h3>Iniciá sesión con Steam</h3><p>Así sabemos a qué cuenta darle el VIP. No vemos tu contraseña: el login es en la página oficial de Steam.</p></div></li>
+      <li><div><h3>Pagá 1 mes</h3><p>En pesos con Mercado Pago o en dólares con PayPal. Cada compra es de <%= price.days %> días; para más tiempo, repetí la compra cuando termine la anterior.</p></div></li>
+      <li><div><h3>Reconectate y jugá</h3><p>Apenas se aprueba el pago te damos de alta. Si estabas en el servidor, escribí <span class="mono">retry</span> en consola. Después configurá tus efectos desde <a href="/mi-vip">Mi VIP</a>.</p></div></li>
+    </ol>
+
+    <h2 style="margin-top:56px" id="preguntas">Preguntas frecuentes</h2>
+    <div class="faq">
+      <% faq.forEach((f) => { %><details><summary><%= f.q %></summary><p><%= f.a %></p></details><% }) %>
+    </div>
+  </div>
+
+  <aside class="buy-card bevel" aria-label="Comprar VIP">
+    <h2>1 mes de VIP Mítico</h2>
+    <% if (current && current.active) { %>
+      <div class="notice">
+        Ya sos VIP <strong><%= current.group %></strong><%= current.permanent ? ' permanente.' : `: te quedan ${current.daysLeft} días. Si comprás, se suman ${price.days} días más.` %>
+      </div>
+    <% } %>
+
+    <% if (pending) { %>
+      <div class="notice warn">
+        Tenés una compra en curso (<%= pending.provider === 'paypal' ? 'PayPal' : 'Mercado Pago' %>, <%= fmtMoney(pending.amount, pending.currency) %>). Terminala o cancelala para iniciar otra.
+        <div class="form-inline" style="margin-top:12px">
+          <% if (pending.checkout_url) { %><a class="btn btn-sm" href="<%= pending.checkout_url %>">Continuar pago</a><% } %>
+          <form method="post" action="/vip/cancelar"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="order" value="<%= pending.public_id %>"><button class="btn btn-sm btn-danger" type="submit">Cancelar compra</button></form>
+        </div>
+      </div>
+    <% } else if (!user) { %>
+      <p class="muted">Para comprar necesitás iniciar sesión con tu cuenta de Steam.</p>
+      <a class="btn btn-steam btn-block" href="/auth/steam"><svg aria-hidden="true"><use href="#i-steam"/></svg>Entrar con Steam</a>
+      <div class="pay-option" style="margin-top:14px">
+        <div class="pay-head"><span>Argentina</span><strong><%= fmtMoney(price.priceArs, 'ARS') %></strong></div>
+        <div class="pay-head"><span>Exterior</span><strong>US$ <%= price.priceUsd %></strong></div>
+      </div>
+    <% } else if (current && current.permanent) { %>
+      <p class="muted">No necesitás comprar: tu VIP no vence.</p>
+    <% } else { %>
+      <form method="post" action="/vip/comprar" data-buy-form>
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <p class="small muted" style="margin:0">Se acreditará en la cuenta <strong style="color:var(--frost)"><%= user.name %></strong>.</p>
+        <label class="check"><input type="checkbox" name="accept" required> <span>Leí y acepto las <a href="/reglas" target="_blank">reglas del servidor</a>. Entiendo que el VIP puede ser removido si soy sancionado por romperlas.</span></label>
+
+        <div class="pay-option">
+          <div class="pay-head"><span>Desde Argentina</span><strong><%= fmtMoney(price.priceArs, 'ARS') %></strong></div>
+          <button class="btn btn-mp btn-block" type="submit" name="provider" value="mercadopago" <%= mpEnabled ? '' : 'disabled' %>>Pagar con Mercado Pago</button>
+          <span class="small muted">Tarjeta de crédito, débito o dinero en cuenta. Acreditación inmediata.</span>
+        </div>
+        <div class="pay-option">
+          <div class="pay-head"><span>Desde el exterior</span><strong>US$ <%= Number(price.priceUsd).toFixed(2) %></strong></div>
+          <button class="btn btn-pp btn-block" type="submit" name="provider" value="paypal" <%= ppEnabled ? '' : 'disabled' %>>Pagar con PayPal</button>
+          <span class="small muted">Cuenta PayPal o tarjeta internacional.</span>
+        </div>
+      </form>
+    <% } %>
+    <p class="small muted" style="margin:16px 0 0">Una compra = 1 mes. Para sumar meses, hacé otra compra cuando termines la actual.</p>
+  </aside>
+</section>
+<%- include('partials/footer') %>

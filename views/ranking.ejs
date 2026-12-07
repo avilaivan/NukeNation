@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<section class="page-head wrap">
+  <h1>Ranking</h1>
+  <p>Estadísticas de LevelRanks en el servidor público. Para sumar puntos tiene que haber al menos 4 jugadores conectados.</p>
+</section>
+<section class="wrap">
+  <form class="toolbar" method="get" action="/ranking" role="search">
+    <label class="sr-only" for="q">Buscar jugador</label>
+    <input class="input" id="q" name="q" value="<%= q %>" placeholder="Buscar por nombre o STEAM_0:X:Y" style="flex:1;min-width:220px">
+    <label class="sr-only" for="order">Ordenar por</label>
+    <select id="order" name="order">
+      <% [['value','Puntos'],['kills','Kills'],['headshots','Headshots'],['playtime','Tiempo jugado']].forEach(([v,l]) => { %>
+        <option value="<%= v %>" <%= order === v ? 'selected' : '' %>><%= l %></option>
+      <% }) %>
+    </select>
+    <button class="btn" type="submit">Buscar</button>
+  </form>
+  <% if (rows.length) { %>
+  <div class="table-wrap bevel">
+    <table>
+      <thead><tr><th>#</th><th>Jugador</th><th>Rango</th><th class="num">Puntos</th><th class="num">Kills</th><th class="num">Muertes</th><th class="num">K/D</th><th class="num">HS %</th><th class="num">Horas</th></tr></thead>
+      <tbody>
+        <% rows.forEach((p) => { %>
+          <tr>
+            <td class="pos pos-<%= p.pos %>"><%= p.pos %></td>
+            <td><a class="player-link" href="/perfil/<%= p.steamid64 %>"><%= p.name %></a></td>
+            <td><span class="rank-badge tier-<%= p.rank.tier %>"><i></i><%= p.rank.name %></span></td>
+            <td class="num"><%= fmtNumber(p.points) %></td>
+            <td class="num"><%= fmtNumber(p.kills) %></td>
+            <td class="num"><%= fmtNumber(p.deaths) %></td>
+            <td class="num"><%= p.kd %></td>
+            <td class="num"><%= p.hs %>%</td>
+            <td class="num"><%= p.playtimeHours %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (pages > 1) { const qs = (n) => `?page=${n}&order=${order}${q ? '&q=' + encodeURIComponent(q) : ''}`; %>
+    <nav class="pager" aria-label="Páginas">
+      <% if (page > 1) { %><a href="<%= qs(page - 1) %>">Anterior</a><% } %>
+      <% for (let i = Math.max(1, page - 3); i <= Math.min(pages, page + 3); i++) { %>
+        <% if (i === page) { %><span class="current" aria-current="page"><%= i %></span><% } else { %><a href="<%= qs(i) %>"><%= i %></a><% } %>
+      <% } %>
+      <% if (page < pages) { %><a href="<%= qs(page + 1) %>">Siguiente</a><% } %>
+    </nav>
+  <% } %>
+  <% } else { %>
+    <div class="empty"><%= q ? 'No encontramos jugadores con esa búsqueda.' : 'El ranking todavía no tiene datos. Se llena a medida que se juega en el servidor.' %></div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

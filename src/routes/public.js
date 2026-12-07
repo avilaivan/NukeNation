@@ -1,0 +1,139 @@
+const express = require('express');
+const config = require('../config');
+const { asyncH } = require('../middleware');
+const serverStatus = require('../services/serverStatus');
+const ranking = require('../services/ranking');
+const discord = require('../services/discord');
+const steam = require('../services/steam');
+const users = require('../services/users');
+const vip = require('../services/vip');
+const content = require('../data/content');
+
+const router = express.Router();
+
+router.get('/', asyncH(async (req, res) => {
+  const [status, news, top, invite, summary] = await Promise.all([
+    serverStatus.getStatus(),
+    discord.getNews(3),
+    ranking.top({ limit: 5 }).catch(() => ({ rows: [] })),
+    discord.getInvite(),
+    ranking.summary(),
+  ]);
+  res.render('home', {
+    title: 'Nuke Nation | Servidor de Counter-Strike: Source',
+    status, news, top: top.rows, invite, summary,
+    benefits: content.VIP_BENEFITS, price: config.vip,
+  });
+}));
+
+router.get('/api/status', asyncH(async (req, res) => {
+  const s = await serverStatus.getStatus();
+  res.set('Cache-Control', 'public, max-age=10');
+  res.json(s);
+}));
+
+router.get('/servidor', asyncH(async (req, res) => {
+  const [status, invite] = await Promise.all([serverStatus.getStatus(), discord.getInvite()]);
+  res.render('server', { title: 'Servidor | Nuke Nation', status, invite });
+}));
+
+router.get('/ranking', asyncH(async (req, res) => {
+  const perPage = 50;
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const q = String(req.query.q || '').trim().slice(0, 40);
+  const order = ['value', 'kills', 'playtime', 'headshots'].includes(req.query.order) ? req.query.order : 'value';
+  const data = await ranking.top({ limit: perPage, offset: (page - 1) * perPage, search: q, order });
+  res.render('ranking', {
+    title: 'Ranking | Nuke Nation', rows: data.rows, total: data.total, page,
+    pages: Math.max(1, Math.ceil(data.total / perPage)), q, order,
+  });
+}));
+
+router.get('/staff', asyncH(async (req, res) => {
+  const visible = users.ADMINS.filter((a) => a.visible !== false);
+  const summaries = await steam.getPlayerSummaries(visible.map((a) => a.steamid64));
+  const order = { Fundador: 0, 'Head Admin': 1, Admin: 2 };
+  const staff = visible
+    .map((a) => ({ ...a, steam: summaries[a.steamid64] || null }))
+    .sort((a, b) => (order[a.role] ?? 9) - (order[b.role] ?? 9) || b.immunity - a.immunity);
+  res.render('staff', { title: 'Staff | Nuke Nation', staff });
+}));
+
+router.get('/reglas', (req, res) => {
+  res.render('rules', { title: 'Reglas | Nuke Nation', rules: content.RULES, footer: content.RULES_FOOTER });
+});
+
+router.get('/noticias', asyncH(async (req, res) => {
+  const news = await discord.getNews(20);
+  res.render('news', { title: 'Noticias | Nuke Nation', news });
+}));
+
+// Perfil publico de cualquier jugador (SteamID64, STEAM_0:x:y o account id)
+router.get('/perfil/:id', asyncH(async (req, res) => {
+  let id = String(req.params.id);
+  if (!steam.isSteamId64(id)) id = steam.fromSteam2(id) || (/^\d{1,10}$/.test(id) ? steam.fromAccountId(Number(id)) : null);
+  if (!id) return res.status(404).render('error', { title: 'Perfil no encontrado', message: 'SteamID inválido.' });
+
+  const accountId = steam.toAccountId(id);
+  const [summary, webUser, vipInfo, stats, months, history] = await Promise.all([
+    steam.getPlayerSummary(id),
+    users.getUser(id),
+    vip.getVip(accountId),
+    ranking.playerStats(id),
+    vip.monthsOf(id).catch(() => 0),
+    vip.getHistory(id).catch(() => []),
+  ]);
+  if (!summary && !webUser && !stats && !vipInfo.active) {
+    return res.status(404).render('error', { title: 'Perfil no encontrado', message: 'Este jugador todavía no pasó por Nuke Nation.' });
+  }
+  const admin = users.adminEntry(id);
+  const level = vip.levelFor(months);
+  const idx = webUser ? await users.userIndex(id) : 0;
+  const medals = vip.medalsFor({
+    months, vip: vipInfo, isStaff: !!admin, isFounder: admin?.role === 'Fundador', lrRank: stats?.rank?.index || 0, userIndex: idx,
+  });
+  const viewer = req.session.user;
+  const canSeeWeapons = !!(viewer && users.isStaff(viewer.steamid64));
+  const weapons = canSeeWeapons ? await ranking.playerWeapons(id) : [];
+
+  res.render('profile', {
+    title: `${summary?.name || webUser?.persona_name || stats?.name || 'Jugador'} | Nuke Nation`,
+    profile: {
+      steamid64: id, steam2: steam.toSteam2(id), steam3: steam.toSteam3(id),
+      name: summary?.name || webUser?.persona_name || stats?.name || 'Jugador',
+      avatar: summary?.avatar || webUser?.avatar || '/img/logo-mark.png',
+      profileUrl: summary?.profileUrl || `https://steamcommunity.com/profiles/${id}`,
+      country: summary?.country || webUser?.country,
+      memberSince: webUser?.created_at,
+    },
+    isOwn: viewer?.steamid64 === id,
+    admin, vipInfo, stats, level, medals, history, weapons, canSeeWeapons, levels: vip.LEVELS,
+  });
+}));
+
+router.get('/perfil', (req, res) => {
+  if (!req.session.user) return res.redirect('/auth/steam');
+  res.redirect(`/perfil/${req.session.user.steamid64}`);
+});
+
+router.get('/buscar', (req, res) => {
+  const q = String(req.query.q || '').trim();
+  const sid = steam.isSteamId64(q) ? q : steam.fromSteam2(q);
+  if (sid) return res.redirect(`/perfil/${sid}`);
+  const m = /steamcommunity\.com\/profiles\/(7656119\d{10})/.exec(q);
+  if (m) return res.redirect(`/perfil/${m[1]}`);
+  return res.redirect(`/ranking?q=${encodeURIComponent(q)}`);
+});
+
+// TopWeapon esta en testeo: visible solo para el staff
+router.get('/topweapon', asyncH(async (req, res) => {
+  if (!req.session.user || !users.isStaff(req.session.user.steamid64)) {
+    return res.status(404).render('error', { title: 'No encontrado', message: 'La página no existe.' });
+  }
+  const [weapons, aces] = await Promise.all([ranking.topWeapons(), ranking.topAces()]);
+  res.render('topweapon', { title: 'TopWeapon (beta) | Nuke Nation', weapons, aces });
+}));
+
+router.get('/health', (req, res) => res.json({ ok: true }));
+
+module.exports = router;

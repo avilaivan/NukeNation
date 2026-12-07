@@ -1,0 +1,10 @@
+<%# Medalla hexagonal con bisel. Params: medal { name, desc, color, icon, unlocked } %>
+<div class="medal <%= medal.unlocked ? '' : 'locked' %>" title="<%= medal.desc %><%= medal.unlocked ? '' : ' (bloqueada)' %>">
+  <svg viewBox="0 0 74 84" aria-hidden="true">
+    <path d="M37 2 70 20v44L37 82 4 64V20z" fill="#0b1a2c" stroke="<%= medal.color %>" stroke-width="2.5"/>
+    <path d="M37 10 63 24.5v35L37 74 11 59.5v-35z" fill="<%= medal.color %>" opacity=".14"/>
+    <svg x="22" y="27" width="30" height="30" style="color:<%= medal.color %>"><use href="#i-<%= medal.icon %>"/></svg>
+  </svg>
+  <strong><%= medal.name %></strong>
+  <span><%= medal.desc %></span>
+</div>

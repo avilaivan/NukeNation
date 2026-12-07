@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<section class="page-head wrap">
+  <h1>Panel de administración</h1>
+  <p>Pagos, altas manuales de VIP y noticias. Todo cambio queda registrado.</p>
+</section>
+<section class="wrap">
+  <div class="kpis">
+    <div class="kpi bevel-sm"><b><%= fmtNumber(stats.approved || 0) %></b><span>Ventas aprobadas</span></div>
+    <div class="kpi bevel-sm"><b><%= fmtNumber(stats.last30 || 0) %></b><span>Ventas últimos 30 días</span></div>
+    <div class="kpi bevel-sm"><b><%= fmtMoney(stats.ars || 0, 'ARS') %></b><span>Recaudado en pesos</span></div>
+    <div class="kpi bevel-sm"><b><%= fmtMoney(stats.usd || 0, 'USD') %></b><span>Recaudado en dólares</span></div>
+  </div>
+
+  <div class="admin-grid">
+    <form class="panel bevel" method="post" action="/admin/vip">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h3>Dar o quitar VIP</h3>
+      <div class="form-row"><label for="t">Jugador (SteamID64, STEAM_0:X:Y o link de perfil)</label><input class="input" id="t" name="target" required></div>
+      <div class="form-inline">
+        <div class="form-row"><label for="g">Grupo</label><select id="g" name="group"><option>Mítico</option><option>Elite</option></select></div>
+        <div class="form-row"><label for="d">Días</label><input class="input" id="d" name="days" type="number" value="31" min="1" max="3650" style="width:110px"></div>
+        <div class="form-row"><label for="a">Acción</label>
+          <select id="a" name="action"><option value="add">Sumar días</option><option value="permanent">Permanente</option><option value="remove">Quitar VIP</option></select></div>
+      </div>
+      <button class="btn" type="submit">Aplicar</button>
+    </form>
+
+    <form class="panel bevel" method="post" action="/admin/noticias">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h3>Publicar noticia en la web</h3>
+      <div class="form-row"><label for="nt">Título</label><input class="input" id="nt" name="title" maxlength="160" required></div>
+      <div class="form-row"><label for="nb">Contenido (admite **negrita** y links)</label><textarea id="nb" name="body" required></textarea></div>
+      <div class="form-row"><label for="ni">Imagen (URL https, opcional)</label><input class="input" id="ni" name="image_url"></div>
+      <button class="btn" type="submit">Publicar</button>
+      <p class="small muted" style="margin:10px 0 0">Los anuncios del canal de Discord aparecen solos si el bot está configurado.</p>
+    </form>
+  </div>
+
+  <h2 style="font-size:1.4rem">Últimas compras</h2>
+  <div class="table-wrap" style="margin-bottom:28px"><table>
+    <thead><tr><th>Fecha</th><th>Jugador</th><th>Código</th><th>Medio</th><th class="num">Monto</th><th>Estado</th><th>Detalle</th></tr></thead>
+    <tbody>
+      <% recent.forEach((o) => { %>
+        <tr>
+          <td><%= fmtDate(o.created_at, true) %></td>
+          <td><a class="player-link" href="/perfil/<%= o.steamid64 %>"><%= o.persona_name || o.steamid64 %></a></td>
+          <td class="mono small"><%= o.public_id %></td>
+          <td><%= o.provider %></td>
+          <td class="num"><%= fmtMoney(o.amount, o.currency) %></td>
+          <td><span class="badge badge-<%= o.status %>"><%= STATUS_LABEL[o.status] %></span></td>
+          <td class="small muted"><%= o.provider_status || '' %> <%= o.provider_payment_id || '' %></td>
+        </tr>
+      <% }) %>
+      <% if (!recent.length) { %><tr><td colspan="7" class="muted">Sin compras todavía.</td></tr><% } %>
+    </tbody>
+  </table></div>
+
+  <h2 style="font-size:1.4rem">VIPs en la base del servidor (<%= vips.length %>)</h2>
+  <div class="table-wrap" style="margin-bottom:28px;max-height:520px;overflow-y:auto"><table>
+    <thead><tr><th>Nombre</th><th>SteamID64</th><th>Grupo</th><th>Vence</th><th>Estado</th></tr></thead>
+    <tbody><% vips.forEach((v) => { %>
+      <tr><td><a class="player-link" href="/perfil/<%= v.steamid64 %>"><%= v.name %></a></td><td class="mono small"><%= v.steamid64 %></td><td><%= v.info.group %></td>
+        <td><%= v.info.permanent ? 'Permanente' : fmtDate(v.expires, true) %></td>
+        <td><span class="badge <%= v.info.active ? 'badge-approved' : 'badge-expired' %>"><%= v.info.active ? 'Activo' : 'Vencido' %></span></td></tr>
+    <% }) %></tbody>
+  </table></div>
+
+  <h2 style="font-size:1.4rem">Registro de actividad</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead>
+    <tbody><% logs.forEach((l) => { %>
+      <tr><td><%= fmtDate(l.created_at, true) %></td><td class="mono small"><%= l.actor || 'sistema' %></td><td><%= l.action %></td><td class="small muted" style="white-space:normal;max-width:520px;word-break:break-all"><%= (l.details || '').slice(0, 220) %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+</section>
+<%- include('partials/footer') %>

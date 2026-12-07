@@ -1,0 +1,95 @@
+<%- include('partials/head') %>
+<section class="wrap">
+  <div class="profile-head bevel" style="--level-color:<%= level.color %>">
+    <div class="avatar-frame bevel"><img class="bevel" src="<%= profile.avatar %>" alt="Avatar de <%= profile.name %>"></div>
+    <div>
+      <h1><%= profile.name %> <% if (profile.country) { %><span title="<%= profile.country %>" style="font-size:.6em"><%= flagEmoji(profile.country) %></span><% } %></h1>
+      <div class="ids">
+        <button type="button" data-copy="<%= profile.steam2 %>" title="Copiar SteamID"><%= profile.steam2 %></button>
+        <button type="button" data-copy="<%= profile.steamid64 %>" title="Copiar SteamID64"><%= profile.steamid64 %></button>
+        <button type="button" data-copy="<%= profile.steam3 %>" title="Copiar SteamID3"><%= profile.steam3 %></button>
+      </div>
+      <div class="tags">
+        <% if (vipInfo.active) { %><span class="tag tag-vip bevel-sm">VIP <%= vipInfo.group %></span><% } %>
+        <% if (admin) { %><span class="tag tag-staff bevel-sm"><%= admin.role %></span><% } %>
+        <span class="tag bevel-sm" style="color:<%= level.color %>">Nivel <%= level.level %>: <%= level.name %></span>
+        <% if (stats) { %><span class="tag bevel-sm"><%= stats.rank.name %></span><% } %>
+      </div>
+    </div>
+    <div class="form-inline">
+      <a class="btn btn-steam" href="<%= profile.profileUrl %>" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-steam"/></svg>Perfil de Steam</a>
+      <% if (isOwn) { %><a class="btn" href="/mi-vip">Mi VIP</a><% } %>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+    <div style="display:grid;gap:24px;align-content:start">
+      <div class="panel level-card bevel" style="--level-color:<%= level.color %>">
+        <div class="muted small">Nivel de apoyo</div>
+        <div class="lvl-name"><%= level.name %></div>
+        <div class="level-track" aria-hidden="true">
+          <% levels.slice(1).forEach((l) => { %><span class="<%= level.level >= l.level ? 'on' : '' %>" style="--c:<%= l.color %>"></span><% }) %>
+        </div>
+        <p class="small muted" style="margin:0">
+          <%= level.months %> <%= level.months === 1 ? 'mes' : 'meses' %> de VIP acumulados.
+          <% if (level.next) { const f = level.next.min - level.months; %><%= f === 1 ? 'Falta 1 mes' : `Faltan ${f} meses` %> para llegar a <strong style="color:<%= level.next.color %>"><%= level.next.name %></strong>.<% } else { %>Nivel máximo alcanzado.<% } %>
+        </p>
+        <% if (vipInfo.active) { %>
+          <div class="notice" style="margin-bottom:0">VIP <%= vipInfo.group %> activo<%= vipInfo.permanent ? ', permanente' : ` hasta el ${fmtDate(vipInfo.expires)}` %>.</div>
+        <% } else if (isOwn) { %>
+          <a class="btn btn-block" href="/vip" style="margin-top:16px">Hacerme VIP</a>
+        <% } %>
+      </div>
+
+      <% if (isOwn && history.length) { %>
+      <div class="panel bevel">
+        <h3>Historial VIP</h3>
+        <table><tbody>
+          <% history.slice(0, 12).forEach((h) => { %>
+            <tr><td><%= fmtDate(h.created_at) %></td><td>+<%= h.days %> días <%= h.vip_group %></td><td class="muted small"><%= h.source === 'purchase' ? 'Compra' : h.source === 'admin' ? 'Staff' : 'Migración' %></td></tr>
+          <% }) %>
+        </tbody></table>
+      </div>
+      <% } %>
+    </div>
+
+    <div style="display:grid;gap:24px;align-content:start">
+      <div class="panel bevel">
+        <h3>Medallas</h3>
+        <div class="medals">
+          <% medals.forEach((m) => { %><%- include('partials/medal', { medal: m }) %><% }) %>
+        </div>
+      </div>
+
+      <div class="panel bevel">
+        <h3>Estadísticas en el servidor</h3>
+        <% if (stats) { %>
+          <div class="stat-grid">
+            <div class="stat"><b>#<%= stats.pos %></b><span>Posición</span></div>
+            <div class="stat"><b><%= fmtNumber(stats.points) %></b><span>Puntos</span></div>
+            <div class="stat"><b><span class="rank-badge tier-<%= stats.rank.tier %>" style="font-size:1rem"><i></i><%= stats.rank.name %></span></b><span>Rango</span></div>
+            <div class="stat"><b><%= fmtNumber(stats.kills) %></b><span>Kills</span></div>
+            <div class="stat"><b><%= stats.kd %></b><span>K/D</span></div>
+            <div class="stat"><b><%= stats.hs %>%</b><span>Headshots</span></div>
+            <div class="stat"><b><%= stats.accuracy %>%</b><span>Precisión</span></div>
+            <div class="stat"><b><%= fmtNumber(stats.assists) %></b><span>Asistencias</span></div>
+            <div class="stat"><b><%= stats.playtimeHours %> h</b><span>Tiempo jugado</span></div>
+          </div>
+          <p class="small muted" style="margin:12px 0 0">Última conexión: <%= stats.lastConnect ? timeAgo(stats.lastConnect) : '-' %></p>
+        <% } else { %>
+          <div class="empty">Sin estadísticas todavía. Se registran al jugar en el servidor.</div>
+        <% } %>
+      </div>
+
+      <% if (canSeeWeapons) { %>
+      <div class="panel bevel">
+        <h3>Armas favoritas <span class="badge badge-pending">Beta staff</span></h3>
+        <% if (weapons.length) { %>
+          <table><tbody><% weapons.forEach((w) => { %><tr><td class="mono"><%= w.weapon %></td><td class="num"><%= fmtNumber(w.kills) %> kills</td></tr><% }) %></tbody></table>
+        <% } else { %><p class="muted">Sin datos de TopWeapon.</p><% } %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>
