@@ -6,7 +6,7 @@
 <section class="wrap">
   <ol class="rules">
     <% rules.forEach((r) => { %>
-      <li class="<%= r.severe ? 'severe' : '' %>"><div><h3><%= r.title %></h3><p><%= r.text %></p></div></li>
+      <li class="<%= r.severe ? 'severe' : '' %>"><div><h3><%= r.title %></h3><% if (r.html) { %><p><%- r.html %></p><% } else { %><p><%= r.text %></p><% } %></div></li>
     <% }) %>
   </ol>
   <div class="notice" style="max-width:820px;margin-top:28px"><%= footer %></div>

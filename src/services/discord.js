@@ -38,16 +38,20 @@ function firstLineTitle(content) {
   return line ? line.slice(0, 120) : 'Anuncio';
 }
 
-async function fetchDiscordNews() {
-  const { botToken, newsChannelId } = config.discord;
-  if (!botToken || !newsChannelId) return [];
-  const res = await fetch(`${API}/channels/${newsChannelId}/messages?limit=15`, {
-    headers: { Authorization: `Bot ${botToken}` },
+async function channelMessages(channelId, limit) {
+  const res = await fetch(`${API}/channels/${channelId}/messages?limit=${limit}`, {
+    headers: { Authorization: `Bot ${config.discord.botToken}` },
     signal: AbortSignal.timeout(10000),
   });
-  if (!res.ok) throw new Error(`Discord ${res.status}`);
-  const msgs = await res.json();
-  return msgs
+  if (!res.ok) throw new Error(`Discord ${res.status} en canal ${channelId}`);
+  return res.json();
+}
+
+async function fetchDiscordNews() {
+  const { botToken, newsChannelIds } = config.discord;
+  if (!botToken || !newsChannelIds.length) return [];
+  const lists = await Promise.all(newsChannelIds.map((id) => channelMessages(id, 15).catch((e) => { console.warn('[discord]', e.message); return []; })));
+  return lists.flat()
     .filter((m) => m.type === 0 || m.type === 19)
     .filter((m) => m.content || m.embeds?.length || m.attachments?.length)
     .map((m) => {
@@ -84,7 +88,78 @@ async function getNews(limit = 10) {
   return items.slice(0, limit);
 }
 
-function clearNewsCache() { newsCache = { at: 0, data: [] }; }
+// ---------------- Reglas desde el canal #reglas ----------------
+// Se aceptan reglas numeradas ("1. Título", "**1)** Título", "1️⃣ Título", "## 1 - Título")
+// o embeds con un campo por regla. El texto que sigue a cada título es la descripción.
+let rulesCache = { at: 0, data: null };
+const RULE_START = /^\s*(?:[*_~>#\s]|\|\|)*(\d{1,2})(?:️?⃣|\s*[.)\-–—:º°]|\s+(?=[A-ZÁÉÍÓÚÑ¿¡]))\s*(?:[*_~]|\|\|)*\s*(.*)$/u;
+const clean = (s) => String(s || '').replace(/<a?:\w+:\d+>/g, '').replace(/[*_~`>#|]/g, '').replace(/\s+/g, ' ').trim();
+
+function parseRules(text) {
+  const rules = [];
+  const tail = [];
+  let cur = null;
+  for (const raw of String(text).split('\n')) {
+    const m = RULE_START.exec(raw);
+    if (m && clean(m[2]).length > 2) {
+      let title = clean(m[2]);
+      let body = '';
+      // "Título: descripción" o "Título - descripción" en la misma línea
+      const sp = /^(.{3,90}?)(?:\s[-–—]\s|:\s)(.{20,})$/.exec(title);
+      if (sp) { title = sp[1].trim(); body = sp[2].trim(); }
+      if (cur && tail.length) cur.lines.push('', ...tail); // párrafo extra de la regla anterior
+      tail.length = 0;
+      cur = { title, lines: body ? [body] : [], blankAfter: false };
+      rules.push(cur);
+      continue;
+    }
+    if (!cur) continue; // texto antes de la primera regla
+    if (!raw.trim()) { cur.blankAfter = true; continue; }
+    // un párrafo separado por línea en blanco después de la última regla puede ser el pie
+    if (cur.blankAfter && cur.lines.length) tail.push(raw);
+    else { cur.lines.push(...tail, raw); tail.length = 0; }
+  }
+  return {
+    rules: rules.map((r) => {
+      const t = r.lines.join('\n').trim();
+      return { title: r.title, text: clean(t), html: discordMarkdown(t), severe: /ban\s+permanente|permanente/i.test(`${r.title} ${t}`) };
+    }),
+    footer: tail.length ? clean(tail.join(' ')) : null,
+  };
+}
+
+async function fetchDiscordRules() {
+  const { botToken, rulesChannelId } = config.discord;
+  if (!botToken || !rulesChannelId) return null;
+  const msgs = (await channelMessages(rulesChannelId, 50)).reverse(); // del más viejo al más nuevo
+  // Embeds con campos: un campo = una regla
+  const fields = msgs.flatMap((m) => (m.embeds || []).flatMap((e) => e.fields || []));
+  if (fields.length >= 3) {
+    return {
+      rules: fields.map((f) => ({
+        title: clean(f.name).replace(/^\d{1,2}\s*[.)\-–:]?\s*/, ''), text: clean(f.value), html: discordMarkdown(f.value), severe: /permanente/i.test(f.value),
+      })),
+      footer: null,
+    };
+  }
+  const text = msgs.map((m) => [m.content, ...(m.embeds || []).map((e) => [e.title, e.description].filter(Boolean).join('\n'))]
+    .filter(Boolean).join('\n')).join('\n\n');
+  const parsed = parseRules(text);
+  return parsed.rules.length >= 3 ? parsed : null;
+}
+
+// Devuelve { rules, footer, source }: las del canal de Discord si están configuradas, si no las de content.js
+async function getRules(fallback) {
+  if (rulesCache.data && Date.now() - rulesCache.at < 5 * 60 * 1000) return rulesCache.data;
+  let data = null;
+  try { data = await fetchDiscordRules(); } catch (e) { console.warn('[discord] reglas:', e.message); }
+  if (data) data.source = 'discord';
+  else data = { ...fallback, source: 'web' };
+  rulesCache = { at: Date.now(), data };
+  return data;
+}
+
+function clearNewsCache() { newsCache = { at: 0, data: [] }; rulesCache = { at: 0, data: null }; }
 
 async function getInvite() {
   if (inviteCache.data && Date.now() - inviteCache.at < 10 * 60 * 1000) return inviteCache.data;
@@ -109,4 +184,4 @@ async function getInvite() {
   return inviteCache.data;
 }
 
-module.exports = { getNews, getInvite, clearNewsCache, discordMarkdown };
+module.exports = { getNews, getRules, getInvite, clearNewsCache, discordMarkdown, parseRules };

@@ -27,7 +27,7 @@ router.get('/vip', asyncH(async (req, res) => {
 }));
 
 router.post('/vip/comprar', requireLogin, asyncH(async (req, res) => {
-  const provider = req.body.provider === 'paypal' ? 'paypal' : 'mercadopago';
+  const provider = req.body.provider === 'paypal' && paypal.enabled() ? 'paypal' : 'mercadopago';
   if (req.body.accept !== 'on') {
     flash(req, 'error', 'Tenés que aceptar las reglas del servidor para comprar.');
     return res.redirect('/vip');

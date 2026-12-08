@@ -61,9 +61,11 @@ router.get('/staff', asyncH(async (req, res) => {
   res.render('staff', { title: 'Staff | Nuke Nation', staff });
 }));
 
-router.get('/reglas', (req, res) => {
-  res.render('rules', { title: 'Reglas | Nuke Nation', rules: content.RULES, footer: content.RULES_FOOTER });
-});
+router.get('/reglas', asyncH(async (req, res) => {
+  const fallback = { rules: content.RULES, footer: content.RULES_FOOTER };
+  const r = await discord.getRules(fallback);
+  res.render('rules', { title: 'Reglas | Nuke Nation', rules: r.rules, footer: r.footer || content.RULES_FOOTER, rulesSource: r.source });
+}));
 
 router.get('/noticias', asyncH(async (req, res) => {
   const news = await discord.getNews(20);

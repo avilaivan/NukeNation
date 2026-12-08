@@ -52,12 +52,16 @@ module.exports = {
     clientSecret: env('PAYPAL_CLIENT_SECRET', ''),
     webhookId: env('PAYPAL_WEBHOOK_ID', ''),
     mode: env('PAYPAL_MODE', 'sandbox'), // sandbox | live
+    // PayPal queda apagado hasta poner PAYPAL_ENABLED=true (por ahora solo Mercado Pago, en pesos)
+    enabled: bool('PAYPAL_ENABLED', 'false'),
   },
 
   discord: {
     invite: env('DISCORD_INVITE', 'TSVTYeHz4'),
     botToken: env('DISCORD_BOT_TOKEN', ''),
-    newsChannelId: env('DISCORD_NEWS_CHANNEL_ID', ''),
+    // uno o varios canales (noticias, anuncios...) separados por coma
+    newsChannelIds: env('DISCORD_NEWS_CHANNEL_ID', '').split(',').map((s) => s.trim()).filter(Boolean),
+    rulesChannelId: env('DISCORD_RULES_CHANNEL_ID', ''),
   },
 
   // SteamID64 separados por coma con acceso al panel /admin (ademas de los admins con flag "z" en data/admins.json)

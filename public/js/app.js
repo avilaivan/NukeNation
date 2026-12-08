@@ -178,18 +178,18 @@
     document.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }, { passive: true });
   }
 
-  // ---- Fondo: "campo de decaimiento" ----
-  // Matriz de dosímetro (puntos) que reacciona a nubes de contaminación que derivan,
-  // a eventos de decaimiento (onda que recorre la matriz) y a trazas de partículas
-  // tipo cámara de burbujas (espirales alfa/beta). El cursor actúa como fuente.
-  (function decayField() {
+  // ---- Fondo: "campo de tiro" ----
+  // Matriz de puntos (reacciona a nubes que derivan y al cursor) + escenas de disparo:
+  // una mira estilo CS se fija en un punto, dispara una ráfaga con trazadoras rectas
+  // y el retroceso dibuja el patrón de spray; cada impacto deja chispas y un agujero de bala.
+  (function shootingRange() {
     const cv = document.createElement('canvas');
     cv.className = 'bg-field'; cv.setAttribute('aria-hidden', 'true');
     document.body.prepend(cv);
     const ctx = cv.getContext('2d');
     const GAP = 26;
     let W = 0; let H = 0; let dpr = 1; let cols = 0; let rows = 0;
-    const waves = []; const tracks = [];
+    const flashes = []; const tracers = []; const sparks = []; const holes = []; const reticles = [];
 
     function size() {
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -201,52 +201,75 @@
     size();
     addEventListener('resize', size);
 
-    // ruido suave barato (suma de senos) para las nubes que derivan
     const cloud = (x, y, t) => {
       const a = Math.sin(x * 0.0042 + t * 0.00011) + Math.sin(y * 0.0051 - t * 0.00009);
       const b = Math.sin((x + y) * 0.0027 + t * 0.00007) + Math.sin((x - y) * 0.0033 - t * 0.00013);
-      return (a + b) * 0.25; // -1..1
+      return (a + b) * 0.25;
     };
+    const rnd = (a, b) => a + Math.random() * (b - a);
 
-    function spawnDecay(x, y) {
-      waves.push({ x, y, r: 0, life: 1 });
-      const n = 2 + Math.floor(Math.random() * 3);
+    // origen fuera de pantalla, del lado más lejano al objetivo
+    function edgeOrigin(tx, ty) {
+      const side = tx < W / 2 ? 1 : 0;
+      return { x: side ? W + 40 : -40, y: Math.min(H + 40, Math.max(-40, ty + rnd(-H * 0.35, H * 0.35))) };
+    }
+
+    function shoot(ox, oy, tx, ty, gold) {
+      const d = Math.hypot(tx - ox, ty - oy);
+      tracers.push({ ox, oy, tx, ty, d, t: 0, gold });
+    }
+
+    function impact(x, y, gold) {
+      holes.push({ x, y, life: 1, rot: Math.random() * Math.PI, cracks: 3 + Math.floor(Math.random() * 3) });
+      flashes.push({ x, y, r: 0, life: 1 });
+      const n = 6 + Math.floor(Math.random() * 5);
       for (let i = 0; i < n; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const alpha = Math.random() < 0.35; // alfa: traza corta y gruesa; beta: larga y en espiral
-        tracks.push({
-          pts: [[x, y]], x, y, ang,
-          v: alpha ? 3.2 : 4.4, curl: (alpha ? 0.004 : 0.02) * (Math.random() < 0.5 ? -1 : 1),
-          grow: alpha ? 1.0 : 1.045, len: alpha ? 26 : 70 + Math.random() * 60,
-          w: alpha ? 1.8 : 1, life: 1, gold: Math.random() < 0.12,
-        });
+        const ang = rnd(0, Math.PI * 2); const v = rnd(0.12, 0.38);
+        sparks.push({ x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 0.08, life: 1, gold });
       }
     }
 
-    let last = 0; let nextDecay = 600;
+    // ráfaga: mira -> espera -> disparos que suben y se abren (patrón de spray)
+    function burst(tx, ty) {
+      const o = edgeOrigin(tx, ty);
+      const shots = 3 + Math.floor(Math.random() * 5);
+      const gold = Math.random() < 0.15;
+      const ret = { x: tx, y: ty, life: 0, kick: 0, hold: 420 + shots * 95, age: 0 };
+      reticles.push(ret);
+      let sx = tx; let sy = ty; let drift = Math.random() < 0.5 ? -1 : 1;
+      for (let i = 0; i < shots; i++) {
+        const px = sx; const py = sy;
+        setTimeout(() => { shoot(o.x, o.y, px, py, gold); ret.kick = 1; }, 380 + i * 95);
+        sy -= rnd(7, 14) * (i < 4 ? 1 : 0.4);      // sube con el retroceso
+        if (i > 2) sx += drift * rnd(6, 13);       // después se va de costado
+        if (i === 5) drift = -drift;
+      }
+    }
+
+    let last = 0; let nextBurst = 700;
     function frame(now) {
       requestAnimationFrame(frame);
-      if (document.hidden || now - last < 33) return; // ~30 fps
+      if (document.hidden || now - last < 33) return;
       const dt = Math.min(now - last, 80); last = now;
       ctx.clearRect(0, 0, W, H);
 
-      nextDecay -= dt;
-      if (nextDecay <= 0) {
-        spawnDecay(Math.random() * W, Math.random() * H);
-        nextDecay = 900 + Math.random() * 1500;
+      nextBurst -= dt;
+      if (nextBurst <= 0) {
+        burst(rnd(W * 0.08, W * 0.92), rnd(H * 0.15, H * 0.85));
+        nextBurst = rnd(1800, 3400);
       }
 
-      // matriz: el desplazamiento por scroll le da paralaje
+      // matriz de puntos
       const sy = (scrollY * 0.35) % GAP;
       for (let j = 0; j < rows; j++) {
         const y = j * GAP - sy;
         for (let i = 0; i < cols; i++) {
           const x = i * GAP + (j % 2 ? GAP / 2 : 0);
           let e = Math.max(0, cloud(x, y + scrollY * 0.35, now) - 0.1) * 0.75;
-          for (const w of waves) {
-            const d = Math.hypot(x - w.x, y - w.y);
-            const k = 1 - Math.abs(d - w.r) / 34;
-            if (k > 0) e += k * w.life * 0.9;
+          for (const f of flashes) {
+            const d = Math.hypot(x - f.x, y - f.y);
+            const k = 1 - Math.abs(d - f.r) / 22;
+            if (k > 0) e += k * f.life;
           }
           if (mouse.active) {
             const d = Math.hypot(x - mouse.x, y - mouse.y);
@@ -260,50 +283,92 @@
         }
       }
 
-      // ondas de decaimiento
-      for (let k = waves.length - 1; k >= 0; k--) {
-        const w = waves[k];
-        w.r += dt * 0.16; w.life -= dt / 2200;
-        if (w.life <= 0) { waves.splice(k, 1); continue; }
-        ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(67,226,255,${(w.life * 0.22).toFixed(3)})`; ctx.lineWidth = 1; ctx.stroke();
+      // onda de impacto sobre la matriz (corta)
+      for (let k = flashes.length - 1; k >= 0; k--) {
+        const f = flashes[k];
+        f.r += dt * 0.22; f.life -= dt / 520;
+        if (f.life <= 0) flashes.splice(k, 1);
       }
 
-      // trazas de partículas
-      ctx.lineCap = 'round';
-      for (let k = tracks.length - 1; k >= 0; k--) {
-        const p = tracks[k];
-        if (p.pts.length < p.len) {
-          p.ang += p.curl; p.curl *= p.grow; p.v *= 0.985;
-          p.x += Math.cos(p.ang) * p.v; p.y += Math.sin(p.ang) * p.v;
-          p.pts.push([p.x, p.y]);
-        } else p.life -= dt / 1600;
-        if (p.life <= 0) { tracks.splice(k, 1); continue; }
+      // agujeros de bala
+      for (let k = holes.length - 1; k >= 0; k--) {
+        const h = holes[k];
+        h.life -= dt / 4200;
+        if (h.life <= 0) { holes.splice(k, 1); continue; }
+        const a = Math.min(1, h.life * 1.6);
+        ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.rot);
+        ctx.strokeStyle = `rgba(160,236,255,${(a * 0.35).toFixed(3)})`; ctx.lineWidth = 1;
         ctx.beginPath();
-        p.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-        ctx.strokeStyle = p.gold ? `rgba(240,205,110,${(p.life * 0.75).toFixed(3)})` : `rgba(160,236,255,${(p.life * 0.65).toFixed(3)})`;
-        ctx.lineWidth = p.w; ctx.stroke();
-        // burbujas a lo largo de la traza
-        for (let i = 0; i < p.pts.length; i += 6) {
-          const [x, y] = p.pts[i];
-          ctx.fillStyle = `rgba(200,245,255,${(p.life * 0.35).toFixed(3)})`;
-          ctx.fillRect(x - 1, y - 1, 2, 2);
+        for (let i = 0; i < h.cracks; i++) {
+          const ang = (i / h.cracks) * Math.PI * 2 + i;
+          ctx.moveTo(Math.cos(ang) * 4, Math.sin(ang) * 4);
+          ctx.lineTo(Math.cos(ang) * (9 + (i % 2) * 5), Math.sin(ang) * (9 + (i % 2) * 5));
         }
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(2,5,10,0.9)'; ctx.fill();
+        ctx.strokeStyle = `rgba(67,226,255,${(a * 0.7).toFixed(3)})`; ctx.stroke();
+        ctx.restore();
+      }
+
+      // trazadoras: segmento brillante que viaja en línea recta
+      ctx.lineCap = 'round';
+      for (let k = tracers.length - 1; k >= 0; k--) {
+        const t = tracers[k];
+        t.t += dt * 2.6;
+        const head = Math.min(t.t, t.d); const tail = Math.max(0, t.t - 170);
+        if (tail >= t.d) { tracers.splice(k, 1); continue; }
+        const ux = (t.tx - t.ox) / t.d; const uy = (t.ty - t.oy) / t.d;
+        const hx = t.ox + ux * head; const hy = t.oy + uy * head;
+        const lx = t.ox + ux * tail; const ly = t.oy + uy * tail;
+        const g = ctx.createLinearGradient(lx, ly, hx, hy);
+        g.addColorStop(0, 'rgba(67,226,255,0)');
+        g.addColorStop(1, t.gold ? 'rgba(255,226,150,0.95)' : 'rgba(210,248,255,0.95)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(hx, hy); ctx.stroke();
+        if (!t.hit && t.t >= t.d) { t.hit = true; impact(t.tx, t.ty, t.gold); }
+      }
+
+      // chispas
+      for (let k = sparks.length - 1; k >= 0; k--) {
+        const s = sparks[k];
+        s.vy += dt * 0.0006; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt / 420;
+        if (s.life <= 0) { sparks.splice(k, 1); continue; }
+        ctx.strokeStyle = s.gold ? `rgba(255,214,120,${s.life.toFixed(3)})` : `rgba(180,242,255,${s.life.toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 18, s.y - s.vy * 18); ctx.stroke();
+      }
+
+      // mira estilo CS: 4 líneas con hueco + punto; el hueco se abre con cada disparo
+      for (let k = reticles.length - 1; k >= 0; k--) {
+        const r = reticles[k];
+        r.age += dt;
+        r.life = r.age < 180 ? r.age / 180 : r.age > r.hold ? Math.max(0, 1 - (r.age - r.hold) / 300) : 1;
+        if (r.age > r.hold + 300) { reticles.splice(k, 1); continue; }
+        r.kick = Math.max(0, r.kick - dt / 140);
+        const lock = r.age < 380 ? 1 - r.age / 380 : 0; // se cierra al fijar el objetivo
+        const gap = 5 + lock * 14 + r.kick * 7; const len = 9;
+        ctx.strokeStyle = `rgba(76,242,160,${(r.life * 0.9).toFixed(3)})`; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(r.x - gap - len, r.y); ctx.lineTo(r.x - gap, r.y);
+        ctx.moveTo(r.x + gap, r.y); ctx.lineTo(r.x + gap + len, r.y);
+        ctx.moveTo(r.x, r.y - gap - len); ctx.lineTo(r.x, r.y - gap);
+        ctx.moveTo(r.x, r.y + gap); ctx.lineTo(r.x, r.y + gap + len);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(76,242,160,${(r.life * 0.9).toFixed(3)})`;
+        ctx.fillRect(r.x - 1, r.y - 1, 2, 2);
       }
     }
 
-    // clic: el usuario dispara un decaimiento donde hace clic (solo en zonas vacías)
+    // clic en zona vacía: disparo al punto
     document.addEventListener('click', (e) => {
       if (e.target.closest('a, button, input, select, textarea, label, summary, .panel, .table-wrap, .live')) return;
-      spawnDecay(e.clientX, e.clientY);
+      const o = edgeOrigin(e.clientX, e.clientY);
+      shoot(o.x, o.y, e.clientX, e.clientY, false);
     });
 
-    if (reduced) {
-      // sin animación: un único cuadro estático
-      last = -1000; frame(0);
-      return;
-    }
-    spawnDecay(W * 0.72, H * 0.28);
+    if (reduced) { last = -1000; frame(0); return; }
+    burst(W * 0.7, H * 0.35);
     requestAnimationFrame(frame);
   }());
 

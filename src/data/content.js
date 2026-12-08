@@ -39,7 +39,7 @@ const FAQ = [
   { q: '¿Puedo comprar varios meses juntos?', a: 'Cada compra es de 1 mes. Si querés más tiempo, hacé varias compras: cada una suma 31 días a tu vencimiento actual.' },
   { q: '¿Qué pasa si ya soy VIP?', a: 'Los días nuevos se suman a los que te quedan. Nunca perdés tiempo.' },
   { q: '¿Cómo cambio mis efectos?', a: 'Desde tu perfil, en la sección "Mi VIP", podés activar/desactivar cada módulo y elegir colores, estelas y paintball. Los cambios se aplican al reconectarte al servidor.' },
-  { q: '¿Qué medios de pago aceptan?', a: 'Desde Argentina pagás en pesos con Mercado Pago (tarjeta, débito o dinero en cuenta). Desde el exterior pagás en dólares con PayPal.' },
+  { q: '¿Qué medios de pago aceptan?', a: 'Por ahora el pago es en pesos con Mercado Pago (tarjeta de crédito, débito o dinero en cuenta). Más adelante vamos a sumar PayPal para pagar desde el exterior.' },
   { q: '¿Tengo que tener el perfil de Steam público?', a: 'Sí, es requisito de las reglas del servidor y nos permite mostrar tu perfil correctamente.' },
 ];
 

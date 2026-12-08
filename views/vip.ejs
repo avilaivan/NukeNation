@@ -3,7 +3,7 @@
   <div class="vip-showcase">
     <div>
       <h1 style="margin:0">VIP Mítico</h1>
-      <p style="max-width:56ch;color:#c9d8e6;margin:8px 0 0">Bancá el servidor y llevate todos los efectos. El VIP se activa solo en el servidor apenas se aprueba tu pago: <%= fmtMoney(price.priceArs, 'ARS') %> con Mercado Pago o US$ <%= price.priceUsd %> con PayPal.</p>
+      <p style="max-width:56ch;color:#c9d8e6;margin:8px 0 0">Bancá el servidor y llevate todos los efectos. El VIP se activa solo en el servidor apenas se aprueba tu pago: <%= fmtMoney(price.priceArs, 'ARS') %> con Mercado Pago<%= ppEnabled ? ` o US$ ${price.priceUsd} con PayPal` : ` (US$ ${price.priceUsd} aprox.)` %>.</p>
     </div>
   </div>
 </section>
@@ -21,7 +21,7 @@
     <h2 style="margin-top:56px" id="como-funciona">Cómo funciona</h2>
     <ol class="rules" style="max-width:none">
       <li><div><h3>Iniciá sesión con Steam</h3><p>Así sabemos a qué cuenta darle el VIP. No vemos tu contraseña: el login es en la página oficial de Steam.</p></div></li>
-      <li><div><h3>Pagá 1 mes</h3><p>En pesos con Mercado Pago o en dólares con PayPal. Cada compra es de <%= price.days %> días; para más tiempo, repetí la compra cuando termine la anterior.</p></div></li>
+      <li><div><h3>Pagá 1 mes</h3><p>En pesos con Mercado Pago<%= ppEnabled ? ' o en dólares con PayPal' : '' %>. Cada compra es de <%= price.days %> días; para más tiempo, repetí la compra cuando termine la anterior.</p></div></li>
       <li><div><h3>Reconectate y jugá</h3><p>Apenas se aprueba el pago te damos de alta. Si estabas en el servidor, escribí <span class="mono">retry</span> en consola. Después configurá tus efectos desde <a href="/mi-vip">Mi VIP</a>.</p></div></li>
     </ol>
 
@@ -51,8 +51,8 @@
       <p class="muted">Para comprar necesitás iniciar sesión con tu cuenta de Steam.</p>
       <a class="btn btn-steam btn-block" href="/auth/steam"><svg aria-hidden="true"><use href="#i-steam"/></svg>Entrar con Steam</a>
       <div class="pay-option" style="margin-top:14px">
-        <div class="pay-head"><span>Argentina</span><strong><%= fmtMoney(price.priceArs, 'ARS') %></strong></div>
-        <div class="pay-head"><span>Exterior</span><strong>US$ <%= price.priceUsd %></strong></div>
+        <div class="pay-head"><span>Mercado Pago</span><strong><%= fmtMoney(price.priceArs, 'ARS') %></strong></div>
+        <span class="small muted">Equivale a unos US$ <%= price.priceUsd %>.</span>
       </div>
     <% } else if (current && current.permanent) { %>
       <p class="muted">No necesitás comprar: tu VIP no vence.</p>
@@ -67,11 +67,13 @@
           <button class="btn btn-mp btn-block" type="submit" name="provider" value="mercadopago" <%= mpEnabled ? '' : 'disabled' %>>Pagar con Mercado Pago</button>
           <span class="small muted">Tarjeta de crédito, débito o dinero en cuenta. Acreditación inmediata.</span>
         </div>
+        <% if (ppEnabled) { %>
         <div class="pay-option">
           <div class="pay-head"><span>Desde el exterior</span><strong>US$ <%= Number(price.priceUsd).toFixed(2) %></strong></div>
-          <button class="btn btn-pp btn-block" type="submit" name="provider" value="paypal" <%= ppEnabled ? '' : 'disabled' %>>Pagar con PayPal</button>
+          <button class="btn btn-pp btn-block" type="submit" name="provider" value="paypal">Pagar con PayPal</button>
           <span class="small muted">Cuenta PayPal o tarjeta internacional.</span>
         </div>
+        <% } %>
       </form>
     <% } %>
     <p class="small muted" style="margin:16px 0 0">Una compra = 1 mes. Para sumar meses, hacé otra compra cuando termines la actual.</p>

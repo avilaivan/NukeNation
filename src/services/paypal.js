@@ -5,7 +5,7 @@ const config = require('../config');
 const API = () => (config.paypal.mode === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com');
 
 function enabled() {
-  return !!(config.paypal.clientId && config.paypal.clientSecret);
+  return !!(config.paypal.enabled && config.paypal.clientId && config.paypal.clientSecret);
 }
 
 let token = { value: null, exp: 0 };
