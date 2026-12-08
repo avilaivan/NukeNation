@@ -3,7 +3,8 @@
 //
 // mode:
 //   'name'  -> la cookie guarda el NOMBRE de la seccion del .ini (ej: "Rojo")
-//   'value' -> la cookie guarda el VALOR del .ini (ej: "255 0 0 255" o la ruta del material)
+//   'value' -> la cookie guarda el VALOR del .ini (ej: la ruta del material)
+//   'rgba'  -> la cookie guarda el color resuelto "R G B A" (láser y tracers)
 //
 // Las opciones reales salen de addons/sourcemod/data/vip/modules/*.ini del servidor.
 // Copiá esos .ini en /game-config/modules y corré:  node scripts/import-module-configs.js
@@ -31,12 +32,12 @@ const MODULES = [
   },
   {
     key: 'laserawp', title: 'Láser AWP', command: '!LaserAwp', desc: 'Mira láser de color al usar AWP.',
-    enabledCookie: 'VIP_Laser_Enabled', valueCookie: 'VIP_Laser_Color', mode: 'name', ini: 'laser_colors.ini',
+    enabledCookie: 'VIP_Laser_Enabled', valueCookie: 'VIP_Laser_Color', mode: 'rgba', ini: 'laser_colors.ini',
     type: 'color', options: colorOpts(),
   },
   {
     key: 'tracers', title: 'Disparo Láser', command: '!DisparoLaser', desc: 'Tracers de color en tus disparos.',
-    enabledCookie: 'VIP_Tracer_Enabled', valueCookie: 'VIP_Tracer_Color', mode: 'name', ini: 'tracer_colors.ini',
+    enabledCookie: 'VIP_Tracer_Enabled', valueCookie: 'VIP_Tracer_Color', mode: 'rgba', ini: 'tracer_colors.ini',
     type: 'color', options: colorOpts(),
   },
   {

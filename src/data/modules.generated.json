@@ -1,0 +1,2739 @@
+{
+  "neon": {
+    "options": [
+      {
+        "name": "Team",
+        "value": "Team",
+        "color": null
+      },
+      {
+        "name": "Random",
+        "value": "Random",
+        "color": null
+      },
+      {
+        "name": "Red",
+        "value": "Red",
+        "color": "rgb(255,0,0)"
+      },
+      {
+        "name": "Blue",
+        "value": "Blue",
+        "color": "rgb(0,0,255)"
+      },
+      {
+        "name": "Lime",
+        "value": "Lime",
+        "color": "rgb(0,255,0)"
+      },
+      {
+        "name": "Green",
+        "value": "Green",
+        "color": "rgb(0,128,0)"
+      },
+      {
+        "name": "Spring Green",
+        "value": "Spring Green",
+        "color": "rgb(0,255,127)"
+      },
+      {
+        "name": "Peach",
+        "value": "Peach",
+        "color": "rgb(255,229,180)"
+      },
+      {
+        "name": "White",
+        "value": "White",
+        "color": "rgb(255,255,255)"
+      },
+      {
+        "name": "Yellow",
+        "value": "Yellow",
+        "color": "rgb(255,255,0)"
+      },
+      {
+        "name": "Aqua",
+        "value": "Aqua",
+        "color": "rgb(0,255,255)"
+      },
+      {
+        "name": "Gold",
+        "value": "Gold",
+        "color": "rgb(255,215,0)"
+      },
+      {
+        "name": "Deep Sky Blue",
+        "value": "Deep Sky Blue",
+        "color": "rgb(0,191,255)"
+      },
+      {
+        "name": "Dodger Blue",
+        "value": "Dodger Blue",
+        "color": "rgb(30,144,255)"
+      },
+      {
+        "name": "Blue Violet",
+        "value": "Blue Violet",
+        "color": "rgb(138,43,226)"
+      },
+      {
+        "name": "Dark Violet",
+        "value": "Dark Violet",
+        "color": "rgb(148,0,211)"
+      },
+      {
+        "name": "Magenta",
+        "value": "Magenta",
+        "color": "rgb(255,0,255)"
+      },
+      {
+        "name": "Purple",
+        "value": "Purple",
+        "color": "rgb(128,0,128)"
+      },
+      {
+        "name": "Hot Pink",
+        "value": "Hot Pink",
+        "color": "rgb(255,105,180)"
+      },
+      {
+        "name": "Deep Pink",
+        "value": "Deep Pink",
+        "color": "rgb(255,20,147)"
+      },
+      {
+        "name": "Chocolate",
+        "value": "Chocolate",
+        "color": "rgb(210,105,30)"
+      },
+      {
+        "name": "Brown",
+        "value": "Brown",
+        "color": "rgb(165,42,42)"
+      },
+      {
+        "name": "Saddle Brown",
+        "value": "Saddle Brown",
+        "color": "rgb(139,69,19)"
+      },
+      {
+        "name": "Slate Gray",
+        "value": "Slate Gray",
+        "color": "rgb(112,128,144)"
+      },
+      {
+        "name": "Dark Orange",
+        "value": "Dark Orange",
+        "color": "rgb(255,140,0)"
+      },
+      {
+        "name": "Gray",
+        "value": "Gray",
+        "color": "rgb(128,128,128)"
+      },
+      {
+        "name": "Silver",
+        "value": "Silver",
+        "color": "rgb(192,192,192)"
+      },
+      {
+        "name": "Orange Red",
+        "value": "Orange Red",
+        "color": "rgb(255,69,0)"
+      },
+      {
+        "name": "Orange",
+        "value": "Orange",
+        "color": "rgb(255,165,0)"
+      },
+      {
+        "name": "Medium Slate Blue",
+        "value": "Medium Slate Blue",
+        "color": "rgb(123,104,238)"
+      }
+    ]
+  },
+  "laserawp": {
+    "options": [
+      {
+        "name": "Rojo",
+        "value": "255 0 0 255",
+        "color": "rgb(255,0,0)"
+      },
+      {
+        "name": "Verde",
+        "value": "0 255 0 255",
+        "color": "rgb(0,255,0)"
+      },
+      {
+        "name": "Azul",
+        "value": "0 0 255 255",
+        "color": "rgb(0,0,255)"
+      },
+      {
+        "name": "Amarillo",
+        "value": "255 255 0 255",
+        "color": "rgb(255,255,0)"
+      },
+      {
+        "name": "Cian",
+        "value": "0 255 255 255",
+        "color": "rgb(0,255,255)"
+      },
+      {
+        "name": "Magenta",
+        "value": "255 0 255 255",
+        "color": "rgb(255,0,255)"
+      },
+      {
+        "name": "Blanco",
+        "value": "255 255 255 255",
+        "color": "rgb(255,255,255)"
+      },
+      {
+        "name": "Naranja",
+        "value": "255 165 0 255",
+        "color": "rgb(255,165,0)"
+      },
+      {
+        "name": "Morado",
+        "value": "128 0 128 255",
+        "color": "rgb(128,0,128)"
+      },
+      {
+        "name": "Rosa",
+        "value": "255 192 203 255",
+        "color": "rgb(255,192,203)"
+      },
+      {
+        "name": "Lima",
+        "value": "50 205 50 255",
+        "color": "rgb(50,205,50)"
+      },
+      {
+        "name": "Turquesa",
+        "value": "64 224 208 255",
+        "color": "rgb(64,224,208)"
+      },
+      {
+        "name": "Violeta",
+        "value": "238 130 238 255",
+        "color": "rgb(238,130,238)"
+      },
+      {
+        "name": "Gris",
+        "value": "128 128 128 255",
+        "color": "rgb(128,128,128)"
+      },
+      {
+        "name": "Dorado",
+        "value": "255 215 0 255",
+        "color": "rgb(255,215,0)"
+      },
+      {
+        "name": "Plateado",
+        "value": "192 192 192 255",
+        "color": "rgb(192,192,192)"
+      },
+      {
+        "name": "Verde Oscuro",
+        "value": "0 100 0 255",
+        "color": "rgb(0,100,0)"
+      },
+      {
+        "name": "Azul Oscuro",
+        "value": "0 0 128 255",
+        "color": "rgb(0,0,128)"
+      },
+      {
+        "name": "Rojo Oscuro",
+        "value": "139 0 0 255",
+        "color": "rgb(139,0,0)"
+      },
+      {
+        "name": "Celeste",
+        "value": "135 206 235 255",
+        "color": "rgb(135,206,235)"
+      }
+    ]
+  },
+  "tracers": {
+    "options": [
+      {
+        "name": "Red",
+        "value": "255 0 0 255",
+        "color": "rgb(255,0,0)"
+      },
+      {
+        "name": "Blue",
+        "value": "0 0 255 255",
+        "color": "rgb(0,0,255)"
+      },
+      {
+        "name": "Random",
+        "value": "0 0 -1 255",
+        "color": null
+      },
+      {
+        "name": "Team",
+        "value": "0 0 -2 150",
+        "color": null
+      },
+      {
+        "name": "Green",
+        "value": "0 255 0 255",
+        "color": "rgb(0,255,0)"
+      },
+      {
+        "name": "Yellow",
+        "value": "255 255 0 255",
+        "color": "rgb(255,255,0)"
+      },
+      {
+        "name": "Purple",
+        "value": "128 0 128 255",
+        "color": "rgb(128,0,128)"
+      },
+      {
+        "name": "Cyan",
+        "value": "0 255 255 255",
+        "color": "rgb(0,255,255)"
+      },
+      {
+        "name": "Orange",
+        "value": "255 165 0 255",
+        "color": "rgb(255,165,0)"
+      },
+      {
+        "name": "Pink",
+        "value": "255 105 180 255",
+        "color": "rgb(255,105,180)"
+      },
+      {
+        "name": "Lime",
+        "value": "50 205 50 255",
+        "color": "rgb(50,205,50)"
+      },
+      {
+        "name": "Magenta",
+        "value": "255 0 255 255",
+        "color": "rgb(255,0,255)"
+      },
+      {
+        "name": "Teal",
+        "value": "0 128 128 255",
+        "color": "rgb(0,128,128)"
+      },
+      {
+        "name": "Violet",
+        "value": "238 130 238 255",
+        "color": "rgb(238,130,238)"
+      },
+      {
+        "name": "Gold",
+        "value": "255 215 0 255",
+        "color": "rgb(255,215,0)"
+      },
+      {
+        "name": "Silver",
+        "value": "192 192 192 255",
+        "color": "rgb(192,192,192)"
+      },
+      {
+        "name": "Emerald",
+        "value": "0 201 87 255",
+        "color": "rgb(0,201,87)"
+      },
+      {
+        "name": "Ruby",
+        "value": "224 17 95 255",
+        "color": "rgb(224,17,95)"
+      },
+      {
+        "name": "Sapphire",
+        "value": "15 82 186 255",
+        "color": "rgb(15,82,186)"
+      },
+      {
+        "name": "NeonGreen",
+        "value": "57 255 20 255",
+        "color": "rgb(57,255,20)"
+      },
+      {
+        "name": "NeonPink",
+        "value": "255 0 128 255",
+        "color": "rgb(255,0,128)"
+      },
+      {
+        "name": "NeonBlue",
+        "value": "0 191 255 255",
+        "color": "rgb(0,191,255)"
+      },
+      {
+        "name": "PastelPink",
+        "value": "255 182 193 255",
+        "color": "rgb(255,182,193)"
+      },
+      {
+        "name": "PastelBlue",
+        "value": "173 216 230 255",
+        "color": "rgb(173,216,230)"
+      },
+      {
+        "name": "PastelGreen",
+        "value": "152 251 152 255",
+        "color": "rgb(152,251,152)"
+      },
+      {
+        "name": "Coral",
+        "value": "255 127 127 255",
+        "color": "rgb(255,127,127)"
+      },
+      {
+        "name": "Turquoise",
+        "value": "64 224 208 255",
+        "color": "rgb(64,224,208)"
+      },
+      {
+        "name": "Crimson",
+        "value": "220 20 60 255",
+        "color": "rgb(220,20,60)"
+      },
+      {
+        "name": "Indigo",
+        "value": "75 0 130 255",
+        "color": "rgb(75,0,130)"
+      },
+      {
+        "name": "Olive",
+        "value": "128 128 0 255",
+        "color": "rgb(128,128,0)"
+      },
+      {
+        "name": "Salmon",
+        "value": "250 128 114 255",
+        "color": "rgb(250,128,114)"
+      },
+      {
+        "name": "Lavender",
+        "value": "230 230 250 255",
+        "color": "rgb(230,230,250)"
+      },
+      {
+        "name": "Mint",
+        "value": "189 252 201 255",
+        "color": "rgb(189,252,201)"
+      },
+      {
+        "name": "Bronze",
+        "value": "205 127 50 255",
+        "color": "rgb(205,127,50)"
+      },
+      {
+        "name": "Aqua",
+        "value": "0 255 255 255",
+        "color": "rgb(0,255,255)"
+      },
+      {
+        "name": "Fuchsia",
+        "value": "255 0 128 255",
+        "color": "rgb(255,0,128)"
+      },
+      {
+        "name": "Maroon",
+        "value": "128 0 0 255",
+        "color": "rgb(128,0,0)"
+      },
+      {
+        "name": "SkyBlue",
+        "value": "135 206 235 255",
+        "color": "rgb(135,206,235)"
+      },
+      {
+        "name": "Amber",
+        "value": "255 191 0 255",
+        "color": "rgb(255,191,0)"
+      },
+      {
+        "name": "Jade",
+        "value": "0 168 107 255",
+        "color": "rgb(0,168,107)"
+      },
+      {
+        "name": "Charcoal",
+        "value": "54 69 79 255",
+        "color": "rgb(54,69,79)"
+      },
+      {
+        "name": "Rose",
+        "value": "255 0 127 255",
+        "color": "rgb(255,0,127)"
+      },
+      {
+        "name": "Slate",
+        "value": "112 128 144 255",
+        "color": "rgb(112,128,144)"
+      },
+      {
+        "name": "Tangerine",
+        "value": "255 153 51 255",
+        "color": "rgb(255,153,51)"
+      },
+      {
+        "name": "Periwinkle",
+        "value": "204 204 255 255",
+        "color": "rgb(204,204,255)"
+      },
+      {
+        "name": "Mustard",
+        "value": "255 219 88 255",
+        "color": "rgb(255,219,88)"
+      },
+      {
+        "name": "Cerulean",
+        "value": "0 123 167 255",
+        "color": "rgb(0,123,167)"
+      },
+      {
+        "name": "Onyx",
+        "value": "15 15 15 255",
+        "color": "rgb(15,15,15)"
+      },
+      {
+        "name": "Peach",
+        "value": "255 218 185 255",
+        "color": "rgb(255,218,185)"
+      },
+      {
+        "name": "Lilac",
+        "value": "200 162 200 255",
+        "color": "rgb(200,162,200)"
+      },
+      {
+        "name": "Copper",
+        "value": "184 115 51 255",
+        "color": "rgb(184,115,51)"
+      },
+      {
+        "name": "Seafoam",
+        "value": "159 226 191 255",
+        "color": "rgb(159,226,191)"
+      },
+      {
+        "name": "Amethyst",
+        "value": "153 102 204 255",
+        "color": "rgb(153,102,204)"
+      }
+    ]
+  },
+  "aura": {
+    "options": [
+      {
+        "name": "yellow",
+        "value": "yellow",
+        "color": "rgb(255,255,0)"
+      },
+      {
+        "name": "red",
+        "value": "red",
+        "color": "rgb(255,0,0)"
+      },
+      {
+        "name": "green",
+        "value": "green",
+        "color": "rgb(0,255,0)"
+      },
+      {
+        "name": "blue",
+        "value": "blue",
+        "color": "rgb(0,0,255)"
+      },
+      {
+        "name": "violet",
+        "value": "violet",
+        "color": "rgb(128,0,255)"
+      },
+      {
+        "name": "cyan",
+        "value": "cyan",
+        "color": "rgb(0,255,255)"
+      },
+      {
+        "name": "orange",
+        "value": "orange",
+        "color": "rgb(255,165,0)"
+      },
+      {
+        "name": "pink",
+        "value": "pink",
+        "color": "rgb(255,105,180)"
+      },
+      {
+        "name": "randomcolor",
+        "value": "randomcolor",
+        "color": null
+      },
+      {
+        "name": "teamcolor",
+        "value": "teamcolor",
+        "color": null
+      },
+      {
+        "name": "sayayin",
+        "value": "sayayin",
+        "color": null
+      }
+    ]
+  },
+  "smoke": {
+    "options": [
+      {
+        "name": "Team",
+        "value": "teamcolor"
+      },
+      {
+        "name": "Random",
+        "value": "random"
+      },
+      {
+        "name": "Red",
+        "value": "255 0 0 255"
+      },
+      {
+        "name": "Blue",
+        "value": "0 0 255 255"
+      },
+      {
+        "name": "Lime",
+        "value": "0 255 0 255"
+      },
+      {
+        "name": "Green",
+        "value": "0 128 0 255"
+      },
+      {
+        "name": "Spring Green",
+        "value": "0 255 127 255"
+      },
+      {
+        "name": "Peach",
+        "value": "255 229 180 255"
+      },
+      {
+        "name": "White",
+        "value": "255 255 255 255"
+      },
+      {
+        "name": "Yellow",
+        "value": "255 255 0 255"
+      },
+      {
+        "name": "Aqua",
+        "value": "0 255 255 255"
+      },
+      {
+        "name": "Gold",
+        "value": "255 215 0 255"
+      },
+      {
+        "name": "Deep Sky Blue",
+        "value": "0 191 255 255"
+      },
+      {
+        "name": "Dodger Blue",
+        "value": "30 144 255 255"
+      },
+      {
+        "name": "Blue Violet",
+        "value": "138 43 226 255"
+      },
+      {
+        "name": "Dark Violet",
+        "value": "148 0 211 255"
+      },
+      {
+        "name": "Magenta",
+        "value": "255 0 255 255"
+      },
+      {
+        "name": "Purple",
+        "value": "128 0 128 255"
+      },
+      {
+        "name": "Hot Pink",
+        "value": "255 105 180 255"
+      },
+      {
+        "name": "Deep Pink",
+        "value": "255 20 147 255"
+      },
+      {
+        "name": "Chocolate",
+        "value": "210 105 30 255"
+      },
+      {
+        "name": "Brown",
+        "value": "165 42 42 255"
+      },
+      {
+        "name": "Saddle Brown",
+        "value": "139 69 19 255"
+      },
+      {
+        "name": "Slate Gray",
+        "value": "112 128 144 255"
+      },
+      {
+        "name": "Dark Orange",
+        "value": "255 140 0 255"
+      },
+      {
+        "name": "Gray",
+        "value": "128 128 128 255"
+      },
+      {
+        "name": "Silver",
+        "value": "192 192 192 255"
+      },
+      {
+        "name": "Orange Red",
+        "value": "255 69 0 255"
+      },
+      {
+        "name": "Orange",
+        "value": "255 165 0 255"
+      },
+      {
+        "name": "Medium Slate Blue",
+        "value": "123 104 238 255"
+      }
+    ]
+  },
+  "grenadetrails": {
+    "options": [
+      {
+        "name": "Random",
+        "value": "randomcolor"
+      },
+      {
+        "name": "Team",
+        "value": "teamcolor"
+      },
+      {
+        "name": "Red",
+        "value": "255 0 0 150"
+      },
+      {
+        "name": "Blue",
+        "value": "0 0 255 150"
+      },
+      {
+        "name": "Lime",
+        "value": "0 255 0 255"
+      },
+      {
+        "name": "Green",
+        "value": "0 128 0 255"
+      },
+      {
+        "name": "Spring Green",
+        "value": "0 255 127 255"
+      },
+      {
+        "name": "Peach",
+        "value": "255 229 180 255"
+      },
+      {
+        "name": "White",
+        "value": "255 255 255 255"
+      },
+      {
+        "name": "Yellow",
+        "value": "255 255 0 255"
+      },
+      {
+        "name": "Aqua",
+        "value": "0 255 255 255"
+      },
+      {
+        "name": "Gold",
+        "value": "255 215 0 255"
+      },
+      {
+        "name": "Deep Sky Blue",
+        "value": "0 191 255 255"
+      },
+      {
+        "name": "Dodger Blue",
+        "value": "30 144 255 255"
+      },
+      {
+        "name": "Blue Violet",
+        "value": "138 43 226 255"
+      },
+      {
+        "name": "Dark Violet",
+        "value": "148 0 211 255"
+      },
+      {
+        "name": "Magenta",
+        "value": "255 0 255 255"
+      },
+      {
+        "name": "Purple",
+        "value": "128 0 128 255"
+      },
+      {
+        "name": "Hot Pink",
+        "value": "255 105 180 255"
+      },
+      {
+        "name": "Deep Pink",
+        "value": "255 20 147 255"
+      },
+      {
+        "name": "Chocolate",
+        "value": "210 105 30 255"
+      },
+      {
+        "name": "Brown",
+        "value": "165 42 42 255"
+      },
+      {
+        "name": "Saddle Brown",
+        "value": "139 69 19 255"
+      },
+      {
+        "name": "Slate Gray",
+        "value": "112 128 144 255"
+      },
+      {
+        "name": "Dark Orange",
+        "value": "255 140 0 255"
+      },
+      {
+        "name": "Gray",
+        "value": "128 128 128 255"
+      },
+      {
+        "name": "Silver",
+        "value": "192 192 192 255"
+      },
+      {
+        "name": "Orange Red",
+        "value": "255 69 0 255"
+      },
+      {
+        "name": "Orange",
+        "value": "255 165 0 255"
+      },
+      {
+        "name": "Medium Slate Blue",
+        "value": "123 104 238 255"
+      }
+    ]
+  },
+  "playertrails": {
+    "options": [
+      {
+        "name": "Random",
+        "value": "randomcolor"
+      },
+      {
+        "name": "Team",
+        "value": "teamcolor"
+      },
+      {
+        "name": "Red",
+        "value": "255 0 0 150"
+      },
+      {
+        "name": "Blue",
+        "value": "0 0 255 150"
+      },
+      {
+        "name": "Lime",
+        "value": "0 255 0 255"
+      },
+      {
+        "name": "Green",
+        "value": "0 128 0 255"
+      },
+      {
+        "name": "Spring Green",
+        "value": "0 255 127 255"
+      },
+      {
+        "name": "Peach",
+        "value": "255 229 180 255"
+      },
+      {
+        "name": "White",
+        "value": "255 255 255 255"
+      },
+      {
+        "name": "Yellow",
+        "value": "255 255 0 255"
+      },
+      {
+        "name": "Aqua",
+        "value": "0 255 255 255"
+      },
+      {
+        "name": "Gold",
+        "value": "255 215 0 255"
+      },
+      {
+        "name": "Deep Sky Blue",
+        "value": "0 191 255 255"
+      },
+      {
+        "name": "Dodger Blue",
+        "value": "30 144 255 255"
+      },
+      {
+        "name": "Blue Violet",
+        "value": "138 43 226 255"
+      },
+      {
+        "name": "Dark Violet",
+        "value": "148 0 211 255"
+      },
+      {
+        "name": "Magenta",
+        "value": "255 0 255 255"
+      },
+      {
+        "name": "Purple",
+        "value": "128 0 128 255"
+      },
+      {
+        "name": "Hot Pink",
+        "value": "255 105 180 255"
+      },
+      {
+        "name": "Deep Pink",
+        "value": "255 20 147 255"
+      },
+      {
+        "name": "Chocolate",
+        "value": "210 105 30 255"
+      },
+      {
+        "name": "Brown",
+        "value": "165 42 42 255"
+      },
+      {
+        "name": "Saddle Brown",
+        "value": "139 69 19 255"
+      },
+      {
+        "name": "Slate Gray",
+        "value": "112 128 144 255"
+      },
+      {
+        "name": "Dark Orange",
+        "value": "255 140 0 255"
+      },
+      {
+        "name": "Gray",
+        "value": "128 128 128 255"
+      },
+      {
+        "name": "Silver",
+        "value": "192 192 192 255"
+      },
+      {
+        "name": "Orange Red",
+        "value": "255 69 0 255"
+      },
+      {
+        "name": "Orange",
+        "value": "255 165 0 255"
+      },
+      {
+        "name": "Medium Slate Blue",
+        "value": "123 104 238 255"
+      }
+    ]
+  },
+  "trails2": {
+    "options": [
+      {
+        "name": "8Bit Mushroom",
+        "value": "materials/sprites/store/trails/8bitmushroom.vmt",
+        "image": "8bitmushroom"
+      },
+      {
+        "name": "8Bit Pow",
+        "value": "materials/sprites/store/trails/8bitpow.vmt",
+        "image": "8bitpow"
+      },
+      {
+        "name": "Airforce",
+        "value": "materials/sprites/store/trails/airforce.vmt",
+        "image": "airforce"
+      },
+      {
+        "name": "Airforce 2",
+        "value": "materials/sprites/store/trails/airforce2.vmt",
+        "image": "airforce2"
+      },
+      {
+        "name": "Apple",
+        "value": "materials/sprites/store/trails/apple.vmt",
+        "image": "apple"
+      },
+      {
+        "name": "Arrow Rainbow",
+        "value": "materials/sprites/store/trails/arrowrainbow.vmt",
+        "image": "arrowrainbow"
+      },
+      {
+        "name": "Arrows",
+        "value": "materials/sprites/store/trails/arrows.vmt",
+        "image": "arrows"
+      },
+      {
+        "name": "Assasin",
+        "value": "materials/sprites/store/trails/assasin.vmt",
+        "image": "assasin"
+      },
+      {
+        "name": "Awesome",
+        "value": "materials/sprites/store/trails/awesome.vmt",
+        "image": "awesome"
+      },
+      {
+        "name": "Awesome Sad",
+        "value": "materials/sprites/store/trails/awesome_sad.vmt",
+        "image": "awesome_sad"
+      },
+      {
+        "name": "Awesome Face",
+        "value": "materials/sprites/store/trails/awesomeface.vmt",
+        "image": "awesomeface"
+      },
+      {
+        "name": "Babyand",
+        "value": "materials/sprites/store/trails/babyand.vmt",
+        "image": "babyand"
+      },
+      {
+        "name": "Banknote",
+        "value": "materials/sprites/store/trails/banknote.vmt",
+        "image": "banknote"
+      },
+      {
+        "name": "Barcalona",
+        "value": "materials/sprites/store/trails/barcalona.vmt",
+        "image": "barcalona"
+      },
+      {
+        "name": "Batman",
+        "value": "materials/sprites/store/trails/batman.vmt",
+        "image": "batman"
+      },
+      {
+        "name": "Battlefield",
+        "value": "materials/sprites/store/trails/battlefield.vmt",
+        "image": "battlefield"
+      },
+      {
+        "name": "Beer Mug",
+        "value": "materials/sprites/store/trails/beermug.vmt",
+        "image": "beermug"
+      },
+      {
+        "name": "Biohazard",
+        "value": "materials/sprites/store/trails/biohazard.vmt",
+        "image": "biohazard"
+      },
+      {
+        "name": "Blade",
+        "value": "materials/sprites/store/trails/blade.vmt",
+        "image": "blade"
+      },
+      {
+        "name": "Blue Lightning",
+        "value": "materials/sprites/store/trails/bluelightning.vmt",
+        "image": "bluelightning"
+      },
+      {
+        "name": "BMW Logo",
+        "value": "materials/sprites/store/trails/bmwlogo.vmt",
+        "image": "bmwlogo"
+      },
+      {
+        "name": "Bom Bomb",
+        "value": "materials/sprites/store/trails/bombomb.vmt",
+        "image": "bombomb"
+      },
+      {
+        "name": "Boo",
+        "value": "materials/sprites/store/trails/boo.vmt",
+        "image": "boo"
+      },
+      {
+        "name": "Bullet Bill",
+        "value": "materials/sprites/store/trails/bulletbill.vmt",
+        "image": "bulletbill"
+      },
+      {
+        "name": "Bullets",
+        "value": "materials/sprites/store/trails/bullets.vmt",
+        "image": "bullets"
+      },
+      {
+        "name": "Canada Flag",
+        "value": "materials/sprites/store/trails/canadaflag.vmt",
+        "image": "canadaflag"
+      },
+      {
+        "name": "Candies",
+        "value": "materials/sprites/store/trails/candies.vmt",
+        "image": "candies"
+      },
+      {
+        "name": "Ccole",
+        "value": "materials/sprites/store/trails/ccole.vmt",
+        "image": "ccole"
+      },
+      {
+        "name": "Cereal-guy",
+        "value": "materials/sprites/store/trails/cereal-guy.vmt",
+        "image": "cereal-guy"
+      },
+      {
+        "name": "Challenge",
+        "value": "materials/sprites/store/trails/challenge.vmt",
+        "image": "challenge"
+      },
+      {
+        "name": "Chopped Pyro",
+        "value": "materials/sprites/store/trails/chopped_pyro.vmt",
+        "image": "chopped_pyro"
+      },
+      {
+        "name": "Chris Light",
+        "value": "materials/sprites/store/trails/chrislight.vmt",
+        "image": "chrislight"
+      },
+      {
+        "name": "Christ Lights",
+        "value": "materials/sprites/store/trails/christlights.vmt",
+        "image": "christlights"
+      },
+      {
+        "name": "Coca-Cola",
+        "value": "materials/sprites/store/trails/cocacola.vmt",
+        "image": "cocacola"
+      },
+      {
+        "name": "Coca-Cola 2",
+        "value": "materials/sprites/store/trails/cocacola2.vmt",
+        "image": "cocacola2"
+      },
+      {
+        "name": "Color Bolt",
+        "value": "materials/sprites/store/trails/colorbolt.vmt",
+        "image": "colorbolt"
+      },
+      {
+        "name": "Cookies",
+        "value": "materials/sprites/store/trails/cookies.vmt",
+        "image": "cookies"
+      },
+      {
+        "name": "Cracked Beam",
+        "value": "materials/sprites/store/trails/crackedbeam.vmt",
+        "image": "crackedbeam"
+      },
+      {
+        "name": "Creed",
+        "value": "materials/sprites/store/trails/creed.vmt",
+        "image": "creed"
+      },
+      {
+        "name": "Creeper",
+        "value": "materials/sprites/store/trails/creeper.vmt",
+        "image": "creeper"
+      },
+      {
+        "name": "Crown",
+        "value": "materials/sprites/store/trails/crown.vmt",
+        "image": "crown"
+      },
+      {
+        "name": "Damnim Good",
+        "value": "materials/sprites/store/trails/damnimgood.vmt",
+        "image": "damnimgood"
+      },
+      {
+        "name": "Danish Flag",
+        "value": "materials/sprites/store/trails/danishflag.vmt",
+        "image": "danishflag"
+      },
+      {
+        "name": "Dark Knight",
+        "value": "materials/sprites/store/trails/darkknight.vmt",
+        "image": "darkknight"
+      },
+      {
+        "name": "Deadmau5",
+        "value": "materials/sprites/store/trails/deadmau5.vmt",
+        "image": "deadmau5"
+      },
+      {
+        "name": "Deadmau5 2",
+        "value": "materials/sprites/store/trails/deadmau52.vmt",
+        "image": "deadmau52"
+      },
+      {
+        "name": "Deadmau5 3",
+        "value": "materials/sprites/store/trails/deadmau53.vmt",
+        "image": "deadmau53"
+      },
+      {
+        "name": "Deadmau5 4",
+        "value": "materials/sprites/store/trails/deadmau54.vmt",
+        "image": "deadmau54"
+      },
+      {
+        "name": "Dead Pool",
+        "value": "materials/sprites/store/trails/deadpool.vmt",
+        "image": "deadpool"
+      },
+      {
+        "name": "Dirt",
+        "value": "materials/sprites/store/trails/dirt.vmt",
+        "image": "dirt"
+      },
+      {
+        "name": "Disorder Dragon",
+        "value": "materials/sprites/store/trails/disorderdragonv2.vmt",
+        "image": "disorderdragonv2"
+      },
+      {
+        "name": "Disorder Logo",
+        "value": "materials/sprites/store/trails/disorderlogo2.vmt",
+        "image": "disorderlogo2"
+      },
+      {
+        "name": "Disorder Text",
+        "value": "materials/sprites/store/trails/disordertext10.vmt",
+        "image": "disordertext10"
+      },
+      {
+        "name": "DNA 2",
+        "value": "materials/sprites/store/trails/dna2.vmt",
+        "image": "dna2"
+      },
+      {
+        "name": "Dollars",
+        "value": "materials/sprites/store/trails/dollars.vmt",
+        "image": "dollars"
+      },
+      {
+        "name": "Donuts",
+        "value": "materials/sprites/store/trails/donuts.vmt",
+        "image": "donuts"
+      },
+      {
+        "name": "Double Rainbow",
+        "value": "materials/sprites/store/trails/doublerainbow.vmt",
+        "image": "doublerainbow"
+      },
+      {
+        "name": "Dragon",
+        "value": "materials/sprites/store/trails/dragon.vmt",
+        "image": "dragon"
+      },
+      {
+        "name": "Dragon Disorder",
+        "value": "materials/sprites/store/trails/dragondisorder.vmt",
+        "image": "dragondisorder"
+      },
+      {
+        "name": "EA Fifa",
+        "value": "materials/sprites/store/trails/eafifa.vmt",
+        "image": "eafifa"
+      },
+      {
+        "name": "EA Logo",
+        "value": "materials/sprites/store/trails/ealogo.vmt",
+        "image": "ealogo"
+      },
+      {
+        "name": "Earth",
+        "value": "materials/sprites/store/trails/earth.vmt",
+        "image": "earth"
+      },
+      {
+        "name": "Energy",
+        "value": "materials/sprites/store/trails/energy.vmt",
+        "image": "energy"
+      },
+      {
+        "name": "Energyball",
+        "value": "materials/sprites/store/trails/energyball.vmt",
+        "image": "energyball"
+      },
+      {
+        "name": "Epicsax",
+        "value": "materials/sprites/store/trails/epicsax.vmt",
+        "image": "epicsax"
+      },
+      {
+        "name": "Facebook Icon",
+        "value": "materials/sprites/store/trails/facebookicon.vmt",
+        "image": "facebookicon"
+      },
+      {
+        "name": "Fap Face",
+        "value": "materials/sprites/store/trails/fapface.vmt",
+        "image": "fapface"
+      },
+      {
+        "name": "Faxekondi",
+        "value": "materials/sprites/store/trails/faxekondi.vmt",
+        "image": "faxekondi"
+      },
+      {
+        "name": "Ferrari",
+        "value": "materials/sprites/store/trails/ferrari.vmt",
+        "image": "ferrari"
+      },
+      {
+        "name": "Fire",
+        "value": "materials/sprites/store/trails/fire.vmt",
+        "image": "fire"
+      },
+      {
+        "name": "Fire 2",
+        "value": "materials/sprites/store/trails/fire1.vmt",
+        "image": "fire1"
+      },
+      {
+        "name": "Firefox",
+        "value": "materials/sprites/store/trails/firefox.vmt",
+        "image": "firefox"
+      },
+      {
+        "name": "Fireman",
+        "value": "materials/sprites/store/trails/fireman.vmt",
+        "image": "fireman"
+      },
+      {
+        "name": "Footprint",
+        "value": "materials/sprites/store/trails/footprint.vmt",
+        "image": "footprint"
+      },
+      {
+        "name": "Forever Alone",
+        "value": "materials/sprites/store/trails/foreveralone.vmt",
+        "image": "foreveralone"
+      },
+      {
+        "name": "Fuu 1",
+        "value": "materials/sprites/store/trails/fuu1.vmt",
+        "image": "fuu1"
+      },
+      {
+        "name": "Fuu 2",
+        "value": "materials/sprites/store/trails/fuu2.vmt",
+        "image": "fuu2"
+      },
+      {
+        "name": "Fuck Yeah",
+        "value": "materials/sprites/store/trails/fyeah.vmt",
+        "image": "fyeah"
+      },
+      {
+        "name": "German Flag",
+        "value": "materials/sprites/store/trails/germanflag.vmt",
+        "image": "germanflag"
+      },
+      {
+        "name": "Google Chrome",
+        "value": "materials/sprites/store/trails/googlechrome.vmt",
+        "image": "googlechrome"
+      },
+      {
+        "name": "Goomba",
+        "value": "materials/sprites/store/trails/goomba.vmt",
+        "image": "goomba"
+      },
+      {
+        "name": "Grenade",
+        "value": "materials/sprites/store/trails/grenade.vmt",
+        "image": "grenade"
+      },
+      {
+        "name": "Gummybears",
+        "value": "materials/sprites/store/trails/gummybears.vmt",
+        "image": "gummybears"
+      },
+      {
+        "name": "Gusta",
+        "value": "materials/sprites/store/trails/gusta.vmt",
+        "image": "gusta"
+      },
+      {
+        "name": "Half-Life",
+        "value": "materials/sprites/store/trails/halflife.vmt",
+        "image": "halflife"
+      },
+      {
+        "name": "Handgun",
+        "value": "materials/sprites/store/trails/handgun.vmt",
+        "image": "handgun"
+      },
+      {
+        "name": "Headshot",
+        "value": "materials/sprites/store/trails/headshot.vmt",
+        "image": "headshot"
+      },
+      {
+        "name": "Heart",
+        "value": "materials/sprites/store/trails/heart.vmt",
+        "image": "heart"
+      },
+      {
+        "name": "Hello Kitty",
+        "value": "materials/sprites/store/trails/hellokitty.vmt",
+        "image": "hellokitty"
+      },
+      {
+        "name": "Hex",
+        "value": "materials/sprites/store/trails/hex.vmt",
+        "image": "hex"
+      },
+      {
+        "name": "Hypnotic",
+        "value": "materials/sprites/store/trails/hypnotic.vmt",
+        "image": "hypnotic"
+      },
+      {
+        "name": "Hypnotoad",
+        "value": "materials/sprites/store/trails/hypnotoad.vmt",
+        "image": "hypnotoad"
+      },
+      {
+        "name": "Ice",
+        "value": "materials/sprites/store/trails/ice.vmt",
+        "image": "ice"
+      },
+      {
+        "name": "Ice 2",
+        "value": "materials/sprites/store/trails/ice1.vmt",
+        "image": "ice1"
+      },
+      {
+        "name": "Icloud",
+        "value": "materials/sprites/store/trails/icloud.vmt",
+        "image": "icloud"
+      },
+      {
+        "name": "Invisible Bike",
+        "value": "materials/sprites/store/trails/invisible_bike.vmt",
+        "image": "invisible_bike"
+      },
+      {
+        "name": "Jackass",
+        "value": "materials/sprites/store/trails/jackass.vmt",
+        "image": "jackass"
+      },
+      {
+        "name": "Jester",
+        "value": "materials/sprites/store/trails/jester.vmt",
+        "image": "jester"
+      },
+      {
+        "name": "Kaleido Scope",
+        "value": "materials/sprites/store/trails/kaleidoscope.vmt",
+        "image": "kaleidoscope"
+      },
+      {
+        "name": "Kingdom Hearts",
+        "value": "materials/sprites/store/trails/kingdomhearts.vmt",
+        "image": "kingdomhearts"
+      },
+      {
+        "name": "Kirby",
+        "value": "materials/sprites/store/trails/kirby.vmt",
+        "image": "kirby"
+      },
+      {
+        "name": "Latvia",
+        "value": "materials/sprites/store/trails/latvia.vmt",
+        "image": "latvia"
+      },
+      {
+        "name": "Leaves",
+        "value": "materials/sprites/store/trails/leaves.vmt",
+        "image": "leaves"
+      },
+      {
+        "name": "Leaves 2",
+        "value": "materials/sprites/store/trails/leaves1.vmt",
+        "image": "leaves1"
+      },
+      {
+        "name": "Leaves 3",
+        "value": "materials/sprites/store/trails/leaves2.vmt",
+        "image": "leaves2"
+      },
+      {
+        "name": "Leaves 4",
+        "value": "materials/sprites/store/trails/leaves21.vmt",
+        "image": "leaves21"
+      },
+      {
+        "name": "Lightning 2",
+        "value": "materials/sprites/store/trails/lightning2.vmt",
+        "image": "lightning2"
+      },
+      {
+        "name": "Lightning 3",
+        "value": "materials/sprites/store/trails/lightning3.vmt",
+        "image": "lightning3"
+      },
+      {
+        "name": "Lightspeed",
+        "value": "materials/sprites/store/trails/lightspeed.vmt",
+        "image": "lightspeed"
+      },
+      {
+        "name": "Lightwave",
+        "value": "materials/sprites/store/trails/lightwave.vmt",
+        "image": "lightwave"
+      },
+      {
+        "name": "LOL",
+        "value": "materials/sprites/store/trails/lol.vmt",
+        "image": "lol"
+      },
+      {
+        "name": "LOL Guy",
+        "value": "materials/sprites/store/trails/lolguy.vmt",
+        "image": "lolguy"
+      },
+      {
+        "name": "Mario",
+        "value": "materials/sprites/store/trails/mario.vmt",
+        "image": "mario"
+      },
+      {
+        "name": "Masterchief",
+        "value": "materials/sprites/store/trails/masterchief.vmt",
+        "image": "masterchief"
+      },
+      {
+        "name": "Mcdonalds",
+        "value": "materials/sprites/store/trails/mcdonald.vmt",
+        "image": "mcdonald"
+      },
+      {
+        "name": "Medic",
+        "value": "materials/sprites/store/trails/medic.vmt",
+        "image": "medic"
+      },
+      {
+        "name": "Metallic",
+        "value": "materials/sprites/store/trails/metallic.vmt",
+        "image": "metallic"
+      },
+      {
+        "name": "Metal Skull",
+        "value": "materials/sprites/store/trails/metalskull.vmt",
+        "image": "metalskull"
+      },
+      {
+        "name": "Metroid",
+        "value": "materials/sprites/store/trails/metroid.vmt",
+        "image": "metroid"
+      },
+      {
+        "name": "Micky Mouse",
+        "value": "materials/sprites/store/trails/mickymouse.vmt",
+        "image": "mickymouse"
+      },
+      {
+        "name": "Minecraft",
+        "value": "materials/sprites/store/trails/minecraft.vmt",
+        "image": "minecraft"
+      },
+      {
+        "name": "Moneybag",
+        "value": "materials/sprites/store/trails/moneybag.vmt",
+        "image": "moneybag"
+      },
+      {
+        "name": "mtvlogo",
+        "value": "materials/sprites/store/trails/mtvlogo.vmt",
+        "image": "mtvlogo"
+      },
+      {
+        "name": "Mudkip",
+        "value": "materials/sprites/store/trails/mudkip.vmt",
+        "image": "mudkip"
+      },
+      {
+        "name": "Mushroom",
+        "value": "materials/sprites/store/trails/mushroom.vmt",
+        "image": "mushroom"
+      },
+      {
+        "name": "Mushroom 2",
+        "value": "materials/sprites/store/trails/mushroom2.vmt",
+        "image": "mushroom2"
+      },
+      {
+        "name": "Nevergup",
+        "value": "materials/sprites/store/trails/nevergup.vmt",
+        "image": "nevergup"
+      },
+      {
+        "name": "Nyan",
+        "value": "materials/sprites/store/trails/nyan.vmt",
+        "image": "nyan"
+      },
+      {
+        "name": "Ocarina",
+        "value": "materials/sprites/store/trails/ocarina.vmt",
+        "image": "ocarina"
+      },
+      {
+        "name": "Okami",
+        "value": "materials/sprites/store/trails/okami.vmt",
+        "image": "okami"
+      },
+      {
+        "name": "Okay Guy",
+        "value": "materials/sprites/store/trails/okayguy.vmt",
+        "image": "okayguy"
+      },
+      {
+        "name": "Oops",
+        "value": "materials/sprites/store/trails/oops.vmt",
+        "image": "oops"
+      },
+      {
+        "name": "Orly",
+        "value": "materials/sprites/store/trails/orly.vmt",
+        "image": "orly"
+      },
+      {
+        "name": "Pacman",
+        "value": "materials/sprites/store/trails/pacman.vmt",
+        "image": "pacman"
+      },
+      {
+        "name": "Paint Splatter",
+        "value": "materials/sprites/store/trails/paintsplatter.vmt",
+        "image": "paintsplatter"
+      },
+      {
+        "name": "Panda",
+        "value": "materials/sprites/store/trails/panda.vmt",
+        "image": "panda"
+      },
+      {
+        "name": "Paw Print",
+        "value": "materials/sprites/store/trails/pawprint.vmt",
+        "image": "pawprint"
+      },
+      {
+        "name": "Peace",
+        "value": "materials/sprites/store/trails/peace.vmt",
+        "image": "peace"
+      },
+      {
+        "name": "Pedobear",
+        "value": "materials/sprites/store/trails/pedobear.vmt",
+        "image": "pedobear"
+      },
+      {
+        "name": "Pfffft",
+        "value": "materials/sprites/store/trails/pfffft.vmt",
+        "image": "pfffft"
+      },
+      {
+        "name": "Pika",
+        "value": "materials/sprites/store/trails/pika.vmt",
+        "image": "pika"
+      },
+      {
+        "name": "Pikmin",
+        "value": "materials/sprites/store/trails/pikmin.vmt",
+        "image": "pikmin"
+      },
+      {
+        "name": "Pinkie",
+        "value": "materials/sprites/store/trails/pinkie.vmt",
+        "image": "pinkie"
+      },
+      {
+        "name": "Pink Ribbon",
+        "value": "materials/sprites/store/trails/pinkribbon.vmt",
+        "image": "pinkribbon"
+      },
+      {
+        "name": "Playboy",
+        "value": "materials/sprites/store/trails/playboy.vmt",
+        "image": "playboy"
+      },
+      {
+        "name": "Plur",
+        "value": "materials/sprites/store/trails/plur.vmt",
+        "image": "plur"
+      },
+      {
+        "name": "Pokeball",
+        "value": "materials/sprites/store/trails/pokeball.vmt",
+        "image": "pokeball"
+      },
+      {
+        "name": "Pokemon",
+        "value": "materials/sprites/store/trails/pokemon.vmt",
+        "image": "pokemon"
+      },
+      {
+        "name": "Poker",
+        "value": "materials/sprites/store/trails/poker.vmt",
+        "image": "poker"
+      },
+      {
+        "name": "Police",
+        "value": "materials/sprites/store/trails/police.vmt",
+        "image": "police"
+      },
+      {
+        "name": "Potleaf",
+        "value": "materials/sprites/store/trails/potleaf.vmt",
+        "image": "potleaf"
+      },
+      {
+        "name": "Pretzel",
+        "value": "materials/sprites/store/trails/pretzel.vmt",
+        "image": "pretzel"
+      },
+      {
+        "name": "Problems Face",
+        "value": "materials/sprites/store/trails/problems_face.vmt",
+        "image": "problems_face"
+      },
+      {
+        "name": "Psychball",
+        "value": "materials/sprites/store/trails/psychball.vmt",
+        "image": "psychball"
+      },
+      {
+        "name": "Psych Triangle",
+        "value": "materials/sprites/store/trails/psychtriangle.vmt",
+        "image": "psychtriangle"
+      },
+      {
+        "name": "Pumpkin",
+        "value": "materials/sprites/store/trails/pumpkin.vmt",
+        "image": "pumpkin"
+      },
+      {
+        "name": "Purple Lightning",
+        "value": "materials/sprites/store/trails/purplelightning.vmt",
+        "image": "purplelightning"
+      },
+      {
+        "name": "Puttegris",
+        "value": "materials/sprites/store/trails/puttegris.vmt",
+        "image": "puttegris"
+      },
+      {
+        "name": "pwned",
+        "value": "materials/sprites/store/trails/pwned.vmt",
+        "image": "pwned"
+      },
+      {
+        "name": "Quake",
+        "value": "materials/sprites/store/trails/quake.vmt",
+        "image": "quake"
+      },
+      {
+        "name": "Question",
+        "value": "materials/sprites/store/trails/question.vmt",
+        "image": "question"
+      },
+      {
+        "name": "Raf",
+        "value": "materials/sprites/store/trails/raf.vmt",
+        "image": "raf"
+      },
+      {
+        "name": "Rain",
+        "value": "materials/sprites/store/trails/rain.vmt",
+        "image": "rain"
+      },
+      {
+        "name": "Rainbow Dash",
+        "value": "materials/sprites/store/trails/rainbow-dash.vmt",
+        "image": "rainbow-dash"
+      },
+      {
+        "name": "Rainbow",
+        "value": "materials/sprites/store/trails/rainbow.vmt",
+        "image": "rainbow"
+      },
+      {
+        "name": "Rainbow Cobra 2",
+        "value": "materials/sprites/store/trails/rainbowcobra2.vmt",
+        "image": "rainbowcobra2"
+      },
+      {
+        "name": "Rainbow Cry",
+        "value": "materials/sprites/store/trails/rainbowcry.vmt",
+        "image": "rainbowcry"
+      },
+      {
+        "name": "Real Madrid",
+        "value": "materials/sprites/store/trails/realmadrid.vmt",
+        "image": "realmadrid"
+      },
+      {
+        "name": "Reaper",
+        "value": "materials/sprites/store/trails/reaper.vmt",
+        "image": "reaper"
+      },
+      {
+        "name": "Retro Egg",
+        "value": "materials/sprites/store/trails/retroegg.vmt",
+        "image": "retroegg"
+      },
+      {
+        "name": "Retro Flower",
+        "value": "materials/sprites/store/trails/retroflower.vmt",
+        "image": "retroflower"
+      },
+      {
+        "name": "Sep Rainbow",
+        "value": "materials/sprites/store/trails/seprainbow.vmt",
+        "image": "seprainbow"
+      },
+      {
+        "name": "Sharingan",
+        "value": "materials/sprites/store/trails/sharingan.vmt",
+        "image": "sharingan"
+      },
+      {
+        "name": "Shell",
+        "value": "materials/sprites/store/trails/shell.vmt",
+        "image": "shell"
+      },
+      {
+        "name": "Shroom5",
+        "value": "materials/sprites/store/trails/shroom5.vmt",
+        "image": "shroom5"
+      },
+      {
+        "name": "Skull",
+        "value": "materials/sprites/store/trails/skull.vmt",
+        "image": "skull"
+      },
+      {
+        "name": "Skulln Bones",
+        "value": "materials/sprites/store/trails/skullnbones.vmt",
+        "image": "skullnbones"
+      },
+      {
+        "name": "Skype Logo",
+        "value": "materials/sprites/store/trails/skypelogo.vmt",
+        "image": "skypelogo"
+      },
+      {
+        "name": "Slow Poke",
+        "value": "materials/sprites/store/trails/slowpoke.vmt",
+        "image": "slowpoke"
+      },
+      {
+        "name": "Smirnoff",
+        "value": "materials/sprites/store/trails/smirnoff.vmt",
+        "image": "smirnoff"
+      },
+      {
+        "name": "Smugleaf",
+        "value": "materials/sprites/store/trails/smugleaf.vmt",
+        "image": "smugleaf"
+      },
+      {
+        "name": "Snowman",
+        "value": "materials/sprites/store/trails/snowman.vmt",
+        "image": "snowman"
+      },
+      {
+        "name": "Sony Logo",
+        "value": "materials/sprites/store/trails/sonylogo.vmt",
+        "image": "sonylogo"
+      },
+      {
+        "name": "SOS",
+        "value": "materials/sprites/store/trails/sos.vmt",
+        "image": "sos"
+      },
+      {
+        "name": "Spider",
+        "value": "materials/sprites/store/trails/spider.vmt",
+        "image": "spider"
+      },
+      {
+        "name": "Spongebob",
+        "value": "materials/sprites/store/trails/spongebob.vmt",
+        "image": "spongebob"
+      },
+      {
+        "name": "Spotify",
+        "value": "materials/sprites/store/trails/spotify.vmt",
+        "image": "spotify"
+      },
+      {
+        "name": "SRS Face",
+        "value": "materials/sprites/store/trails/srsface.vmt",
+        "image": "srsface"
+      },
+      {
+        "name": "Star",
+        "value": "materials/sprites/store/trails/star.vmt",
+        "image": "star"
+      },
+      {
+        "name": "Superman Logo",
+        "value": "materials/sprites/store/trails/supermanlogo.vmt",
+        "image": "supermanlogo"
+      },
+      {
+        "name": "Swirly",
+        "value": "materials/sprites/store/trails/swirly.vmt",
+        "image": "swirly"
+      },
+      {
+        "name": "Taco",
+        "value": "materials/sprites/store/trails/taco.vmt",
+        "image": "taco"
+      },
+      {
+        "name": "Test 1000",
+        "value": "materials/sprites/store/trails/test1000.vmt",
+        "image": "test1000"
+      },
+      {
+        "name": "Timebomb",
+        "value": "materials/sprites/store/trails/timebomb.vmt",
+        "image": "timebomb"
+      },
+      {
+        "name": "Tmi Shit",
+        "value": "materials/sprites/store/trails/tmishit.vmt",
+        "image": "tmishit"
+      },
+      {
+        "name": "triforce",
+        "value": "materials/sprites/store/trails/triforce.vmt",
+        "image": "triforce"
+      },
+      {
+        "name": "trippy",
+        "value": "materials/sprites/store/trails/trippy.vmt",
+        "image": "trippy"
+      },
+      {
+        "name": "Troll Face",
+        "value": "materials/sprites/store/trails/trollface.vmt",
+        "image": "trollface"
+      },
+      {
+        "name": "Tux",
+        "value": "materials/sprites/store/trails/tux.vmt",
+        "image": "tux"
+      },
+      {
+        "name": "Twitter",
+        "value": "materials/sprites/store/trails/twitter.vmt",
+        "image": "twitter"
+      },
+      {
+        "name": "UK Flag",
+        "value": "materials/sprites/store/trails/ukflag.vmt",
+        "image": "ukflag"
+      },
+      {
+        "name": "Ultra",
+        "value": "materials/sprites/store/trails/ultra.vmt",
+        "image": "ultra"
+      },
+      {
+        "name": "Umbrella Corperation",
+        "value": "materials/sprites/store/trails/umbrellacorp.vmt",
+        "image": "umbrellacorp"
+      },
+      {
+        "name": "Up Arrow",
+        "value": "materials/sprites/store/trails/uparrow.vmt",
+        "image": "uparrow"
+      },
+      {
+        "name": "US Flag",
+        "value": "materials/sprites/store/trails/usflag.vmt",
+        "image": "usflag"
+      },
+      {
+        "name": "War Heads",
+        "value": "materials/sprites/store/trails/warheads.vmt",
+        "image": "warheads"
+      },
+      {
+        "name": "Warrior",
+        "value": "materials/sprites/store/trails/warrior.vmt",
+        "image": "warrior"
+      },
+      {
+        "name": "Water 2",
+        "value": "materials/sprites/store/trails/water2.vmt",
+        "image": "water2"
+      },
+      {
+        "name": "Wheel",
+        "value": "materials/sprites/store/trails/wheel.vmt",
+        "image": "wheel"
+      },
+      {
+        "name": "Windows",
+        "value": "materials/sprites/store/trails/windows.vmt",
+        "image": "windows"
+      },
+      {
+        "name": "Wings",
+        "value": "materials/sprites/store/trails/wings.vmt",
+        "image": "wings"
+      },
+      {
+        "name": "Wolf",
+        "value": "materials/sprites/store/trails/wolf.vmt",
+        "image": "wolf"
+      },
+      {
+        "name": "Wonder Woman",
+        "value": "materials/sprites/store/trails/wonder_woman.vmt",
+        "image": "wonder_woman"
+      },
+      {
+        "name": "Words",
+        "value": "materials/sprites/store/trails/words.vmt",
+        "image": "words"
+      },
+      {
+        "name": "Medic 2",
+        "value": "materials/sprites/store/trails/x_medic.vmt",
+        "image": "x_medic"
+      },
+      {
+        "name": "Xbox Logo",
+        "value": "materials/sprites/store/trails/xboxlogo.vmt",
+        "image": "xboxlogo"
+      },
+      {
+        "name": "Y U NO Guy",
+        "value": "materials/sprites/store/trails/y-u-no-guy.vmt",
+        "image": "y-u-no-guy"
+      },
+      {
+        "name": "Ying-Yang",
+        "value": "materials/sprites/store/trails/yingyang.vmt",
+        "image": "yingyang"
+      },
+      {
+        "name": "Ying-Yang 2",
+        "value": "materials/sprites/store/trails/yingyang2.vmt",
+        "image": "yingyang2"
+      },
+      {
+        "name": "Yukari",
+        "value": "materials/sprites/store/trails/yukari.vmt",
+        "image": "yukari"
+      },
+      {
+        "name": "Thin Beam",
+        "value": "materials/sprites/combineball_trail_black_1.vmt",
+        "image": "combineball_trail_black_1"
+      },
+      {
+        "name": "Squiggly Beam",
+        "value": "materials/sprites/hydragutbeam.vmt",
+        "image": "hydragutbeam"
+      },
+      {
+        "name": "Medium Beam",
+        "value": "materials/sprites/orangelight1.vmt",
+        "image": "orangelight1"
+      },
+      {
+        "name": "Large Beam",
+        "value": "materials/sprites/spotlight.vmt",
+        "image": "spotlight"
+      },
+      {
+        "name": "Red Laserbeam",
+        "value": "materials/sprites/laserbeam.vmt",
+        "image": "laserbeam"
+      },
+      {
+        "name": "Blue Laserbeam",
+        "value": "materials/sprites/laserbeam.vmt",
+        "image": "laserbeam"
+      }
+    ]
+  },
+  "paintball": {
+    "options": [
+      {
+        "name": "cyan",
+        "value": "cyan",
+        "image": "pb_cyan"
+      },
+      {
+        "name": "green",
+        "value": "green",
+        "image": "pb_green"
+      },
+      {
+        "name": "pink",
+        "value": "pink",
+        "image": "pb_pink"
+      },
+      {
+        "name": "orange",
+        "value": "orange",
+        "image": "pb_orange"
+      },
+      {
+        "name": "yellow",
+        "value": "yellow",
+        "image": "pb_yellow"
+      }
+    ]
+  },
+  "grenadeskins": {
+    "options": [
+      {
+        "name": "Naranja",
+        "value": "Naranja"
+      },
+      {
+        "name": "Tortuga",
+        "value": "Tortuga"
+      },
+      {
+        "name": "Lata de arbeja",
+        "value": "Lata de arbeja"
+      },
+      {
+        "name": "Botellon de leche",
+        "value": "Botellon de leche"
+      },
+      {
+        "name": "Balde",
+        "value": "Balde"
+      }
+    ]
+  },
+  "ccc": {
+    "presets": [
+      [
+        "Alice Blue",
+        "F0F8FF"
+      ],
+      [
+        "Allies",
+        "4D7942"
+      ],
+      [
+        "Antique White",
+        "FAEBD7"
+      ],
+      [
+        "Aqua",
+        "00FFFF"
+      ],
+      [
+        "Aquamarine",
+        "7FFFD4"
+      ],
+      [
+        "Axis",
+        "FF4040"
+      ],
+      [
+        "Azure",
+        "007FFF"
+      ],
+      [
+        "Beige",
+        "F5F5DC"
+      ],
+      [
+        "Bisque",
+        "FFE4C4"
+      ],
+      [
+        "Black",
+        "000000"
+      ],
+      [
+        "Blanched Almond",
+        "FFEBCD"
+      ],
+      [
+        "Blue",
+        "99CCFF"
+      ],
+      [
+        "Blue Violet",
+        "8A2BE2"
+      ],
+      [
+        "Brown",
+        "A52A2A"
+      ],
+      [
+        "Burlywood",
+        "DEB887"
+      ],
+      [
+        "Cadet Blue",
+        "5F9EA0"
+      ],
+      [
+        "Chartreuse",
+        "7FFF00"
+      ],
+      [
+        "Chocolate",
+        "D2691E"
+      ],
+      [
+        "Community",
+        "70B04A"
+      ],
+      [
+        "Coral",
+        "FF7F50"
+      ],
+      [
+        "Cornflower Blue",
+        "6495ED"
+      ],
+      [
+        "Cornsilk",
+        "FFF8DC"
+      ],
+      [
+        "Crimson",
+        "DC143C"
+      ],
+      [
+        "Cyan",
+        "00FFFF"
+      ],
+      [
+        "Dark Blue",
+        "00008B"
+      ],
+      [
+        "Dark Cyan",
+        "008B8B"
+      ],
+      [
+        "Dark Golden Rod",
+        "B8860B"
+      ],
+      [
+        "Dark Grey",
+        "A9A9A9"
+      ],
+      [
+        "Dark Green",
+        "006400"
+      ],
+      [
+        "Dark Khaki",
+        "BDB76B"
+      ],
+      [
+        "Dark Magenta",
+        "8B008B"
+      ],
+      [
+        "Dark Olive Green",
+        "556B2F"
+      ],
+      [
+        "Dark Orange",
+        "FF8C00"
+      ],
+      [
+        "Dark Orchid",
+        "9932CC"
+      ],
+      [
+        "Dark Red",
+        "8B0000"
+      ],
+      [
+        "Dark Salmon",
+        "E9967A"
+      ],
+      [
+        "Dark Sea Green",
+        "8FBC8F"
+      ],
+      [
+        "Dark Slate Blue",
+        "483D8B"
+      ],
+      [
+        "Dark Slate Grey",
+        "2F4F4F"
+      ],
+      [
+        "Dark Turquoise",
+        "00CED1"
+      ],
+      [
+        "Dark Violet",
+        "9400D3"
+      ],
+      [
+        "Deep Pink",
+        "FF1493"
+      ],
+      [
+        "Deep Sky Blue",
+        "00BFFF"
+      ],
+      [
+        "Dim Grey",
+        "696969"
+      ],
+      [
+        "Dodger Blue",
+        "1E90FF"
+      ],
+      [
+        "Firebrick",
+        "B22222"
+      ],
+      [
+        "Floral White",
+        "FFFAF0"
+      ],
+      [
+        "Forest Green",
+        "228B22"
+      ],
+      [
+        "Fuchsia",
+        "FF00FF"
+      ],
+      [
+        "Full Blue",
+        "0000FF"
+      ],
+      [
+        "Full Red",
+        "FF0000"
+      ],
+      [
+        "Gainsboro",
+        "DCDCDC"
+      ],
+      [
+        "Genuine",
+        "4D7455"
+      ],
+      [
+        "Ghost White",
+        "F8F8FF"
+      ],
+      [
+        "Gold",
+        "FFD700"
+      ],
+      [
+        "Goldenrod",
+        "DAA520"
+      ],
+      [
+        "Gray",
+        "CCCCCC"
+      ],
+      [
+        "Green",
+        "3EFF3E"
+      ],
+      [
+        "Green Yellow",
+        "ADFF2F"
+      ],
+      [
+        "Haunted",
+        "38F3AB"
+      ],
+      [
+        "Honeydew",
+        "F0FFF0"
+      ],
+      [
+        "Hot Pink",
+        "FF69B4"
+      ],
+      [
+        "Indian Red",
+        "CD5C5C"
+      ],
+      [
+        "Indigo",
+        "4B0082"
+      ],
+      [
+        "Ivory",
+        "FFFFF0"
+      ],
+      [
+        "Khaki",
+        "F0E68C"
+      ],
+      [
+        "Lavender",
+        "E6E6FA"
+      ],
+      [
+        "Lavender Blush",
+        "FFF0F5"
+      ],
+      [
+        "Lawn Green",
+        "7CFC00"
+      ],
+      [
+        "Lemon Chiffon",
+        "FFFACD"
+      ],
+      [
+        "Light Blue",
+        "ADD8E6"
+      ],
+      [
+        "Light Coral",
+        "F08080"
+      ],
+      [
+        "Light Cyan",
+        "E0FFFF"
+      ],
+      [
+        "Light Goldenrod Yellow",
+        "FAFAD2"
+      ],
+      [
+        "Light Grey",
+        "D3D3D3"
+      ],
+      [
+        "Light Green",
+        "99FF99"
+      ],
+      [
+        "Light Pink",
+        "FFB6C1"
+      ],
+      [
+        "Light Salmon",
+        "FFA07A"
+      ],
+      [
+        "Light Sea Green",
+        "20B2AA"
+      ],
+      [
+        "Light Sky Blue",
+        "87CEFA"
+      ],
+      [
+        "Light Slate Grey",
+        "778899"
+      ],
+      [
+        "Light Spring Green",
+        "9EFFCF"
+      ],
+      [
+        "Light Steel Blue",
+        "B0C4DE"
+      ],
+      [
+        "Light Yellow",
+        "FFFFE0"
+      ],
+      [
+        "Lime",
+        "00FF00"
+      ],
+      [
+        "Lime Green",
+        "32CD32"
+      ],
+      [
+        "Linen",
+        "FAF0E6"
+      ],
+      [
+        "Magenta",
+        "FF00FF"
+      ],
+      [
+        "Maroon",
+        "800000"
+      ],
+      [
+        "Medium Aquamarine",
+        "66CDAA"
+      ],
+      [
+        "Medium Blue",
+        "0000CD"
+      ],
+      [
+        "Medium Orchid",
+        "BA55D3"
+      ],
+      [
+        "Medium Purple",
+        "9370D8"
+      ],
+      [
+        "Medium Sea Green",
+        "3CB371"
+      ],
+      [
+        "Medium Slate Blue",
+        "7B68EE"
+      ],
+      [
+        "Medium Spring Green",
+        "00FA9A"
+      ],
+      [
+        "Medium Turquoise",
+        "48D1CC"
+      ],
+      [
+        "Medium Violet Red",
+        "C71585"
+      ],
+      [
+        "Midnight Blue",
+        "191970"
+      ],
+      [
+        "Mint Cream",
+        "F5FFFA"
+      ],
+      [
+        "Misty Rose",
+        "FFE4E1"
+      ],
+      [
+        "Moccasin",
+        "FFE4B5"
+      ],
+      [
+        "Navajo White",
+        "FFDEAD"
+      ],
+      [
+        "Navy",
+        "000080"
+      ],
+      [
+        "Normal",
+        "B2B2B2"
+      ],
+      [
+        "Old Lace",
+        "FDF5E6"
+      ],
+      [
+        "Olive",
+        "9EC34F"
+      ],
+      [
+        "Olive Drab",
+        "6B8E23"
+      ],
+      [
+        "Orange",
+        "FFA500"
+      ],
+      [
+        "Orange Red",
+        "FF4500"
+      ],
+      [
+        "Orchid",
+        "DA70D6"
+      ],
+      [
+        "Pale Goldenrod",
+        "EEE8AA"
+      ],
+      [
+        "Pale Green",
+        "98FB98"
+      ],
+      [
+        "Pale Turquoise",
+        "AFEEEE"
+      ],
+      [
+        "Pale Violet Red",
+        "D87093"
+      ],
+      [
+        "Papaya Whip",
+        "FFEFD5"
+      ],
+      [
+        "Peach Puff",
+        "FFDAB9"
+      ],
+      [
+        "Peru",
+        "CD853F"
+      ],
+      [
+        "Pink",
+        "FFC0CB"
+      ],
+      [
+        "Plum",
+        "DDA0DD"
+      ],
+      [
+        "Powder Blue",
+        "B0E0E6"
+      ],
+      [
+        "Purple",
+        "800080"
+      ],
+      [
+        "Red",
+        "FF4040"
+      ],
+      [
+        "Rosybrown",
+        "BC8F8F"
+      ],
+      [
+        "Royal Blue",
+        "4169E1"
+      ],
+      [
+        "Saddle Brown",
+        "8B4513"
+      ],
+      [
+        "Salmon",
+        "FA8072"
+      ],
+      [
+        "Sandy Brown",
+        "F4A460"
+      ],
+      [
+        "Sea Green",
+        "2E8B57"
+      ],
+      [
+        "Seashell",
+        "FFF5EE"
+      ],
+      [
+        "Silver",
+        "C0C0C0"
+      ],
+      [
+        "Slate Blue",
+        "6A5ACD"
+      ],
+      [
+        "Slate Grey",
+        "708090"
+      ],
+      [
+        "Snow",
+        "FFFAFA"
+      ],
+      [
+        "Spring Green",
+        "00FF7F"
+      ],
+      [
+        "Steel Blue",
+        "4682B4"
+      ],
+      [
+        "Tan",
+        "D2B48C"
+      ],
+      [
+        "Teal",
+        "008080"
+      ],
+      [
+        "Thistle",
+        "D8BFD8"
+      ],
+      [
+        "Tomato",
+        "FF6347"
+      ],
+      [
+        "Turquoise",
+        "40E0D0"
+      ],
+      [
+        "Violet",
+        "EE82EE"
+      ],
+      [
+        "Wheat",
+        "F5DEB3"
+      ],
+      [
+        "White",
+        "FFFFFF"
+      ],
+      [
+        "Whitesmoke",
+        "F5F5F5"
+      ],
+      [
+        "Yellow",
+        "FFFF00"
+      ],
+      [
+        "Yellow Green",
+        "9ACD32"
+      ]
+    ]
+  }
+}

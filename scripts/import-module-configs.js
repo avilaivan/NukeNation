@@ -61,7 +61,18 @@ if (!fs.existsSync(DIR)) {
 let kv;
 if ((kv = read('neon_colors.ini'))) out.neon = { options: pairs(get(kv, 'Colors')).map(([n, v]) => ({ name: n, value: n, color: rgb(v) })) };
 for (const [key, file] of [['laserawp', 'laser_colors.ini'], ['tracers', 'tracer_colors.ini']]) {
-  if ((kv = read(file))) out[key] = { options: sections(kv, 'Colors').map(([n, v]) => ({ name: n, value: n, color: rgb(get(v, 'color')) })) };
+  // Estos plugins guardan en la cookie el color "R G B A" ya resuelto (no el nombre):
+  // aleatorio = "0 0 -1 255", color de equipo = "0 0 -2 150" (solo tracers), alfa <= 0 pasa a 255
+  if ((kv = read(file))) {
+    out[key] = { options: sections(kv, 'Colors').map(([n, v]) => {
+      const c = String(get(v, 'color') || '').trim();
+      if (/^randomcolor$/i.test(c)) return key === 'tracers' ? { name: n, value: '0 0 -1 255', color: null } : null;
+      if (/^teamcolor$/i.test(c)) return key === 'tracers' ? { name: n, value: '0 0 -2 150', color: null } : null;
+      const [r, g, b, a] = c.split(/\s+/).map((x) => parseInt(x, 10) || 0);
+      if (!r && !g && !b) return null; // el plugin rechaza el negro
+      return { name: n, value: `${r} ${g} ${b} ${a > 0 ? a : 255}`, color: `rgb(${r},${g},${b})` };
+    }).filter(Boolean) };
+  }
 }
 if ((kv = read('aura_colors.ini'))) {
   out.aura = { options: sections(kv, 'Colors').map(([n, v]) => ({ name: n, value: n, color: get(v, 'r') ? `rgb(${get(v, 'r')},${get(v, 'g')},${get(v, 'b')})` : null })) };

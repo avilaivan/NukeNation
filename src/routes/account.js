@@ -24,6 +24,18 @@ const intToHex = (v) => {
   return Number.isFinite(n) && n >= 0 ? `#${n.toString(16).padStart(6, '0').slice(-6).toUpperCase()}` : null;
 };
 
+// El juego compara nombres sin distinguir mayúsculas y colores por R G B: se busca la opción equivalente
+function matchOption(m, raw) {
+  const v = String(raw || '').trim();
+  if (!v) return '';
+  const opts = m.options || [];
+  const rgb = (x) => x.split(/\s+/).slice(0, 3).join(' ');
+  const hit = opts.find((o) => o.value === v)
+    || opts.find((o) => o.value.toLowerCase() === v.toLowerCase())
+    || (m.mode === 'rgba' ? opts.find((o) => rgb(o.value) === rgb(v)) : null);
+  return hit ? hit.value : v;
+}
+
 router.get('/', asyncH(async (req, res) => {
   const u = req.session.user;
   const [current, cookies, myOrders, pending, months] = await Promise.all([
@@ -36,7 +48,7 @@ router.get('/', asyncH(async (req, res) => {
   const modules = MODULES.map((m) => ({
     ...m,
     enabled: cookies[m.enabledCookie] === '1',
-    value: m.valueCookie ? cookies[m.valueCookie] || '' : '',
+    value: m.valueCookie ? matchOption(m, cookies[m.valueCookie]) : '',
   }));
   const ccc = {
     enabled: cookies[CCC.enabled] === '1',
