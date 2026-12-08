@@ -10,6 +10,7 @@ module.exports = {
   isProd: env('NODE_ENV', 'development') === 'production',
   port: num('PORT', 3000),
   baseUrl: BASE_URL,
+  trustProxy: num('TRUST_PROXY', 1),
   sessionSecret: env('SESSION_SECRET', 'dev-only-cambiar-en-produccion'),
 
   db: {

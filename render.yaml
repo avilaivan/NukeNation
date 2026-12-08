@@ -18,6 +18,8 @@ services:
         value: "22"
       - key: SESSION_SECRET
         generateValue: true
+      - key: TRUST_PROXY
+        value: "1"          # pasar a 2 cuando el dominio tenga el proxy de Cloudflare activado
       - key: BASE_URL
         sync: false
       - key: DB_HOST

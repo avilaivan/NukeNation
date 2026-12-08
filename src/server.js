@@ -14,7 +14,9 @@ const orders = require('./services/orders');
 const helpers = require('./helpers');
 
 const app = express();
-app.set('trust proxy', 1); // Render esta detras de un proxy (necesario para cookies "secure")
+// Proxies delante de la app: Render = 1; Cloudflare (nube naranja) + Render = 2.
+// Hace falta para las cookies "secure" y para que el límite de pedidos vea la IP real del visitante.
+app.set('trust proxy', config.trustProxy);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 app.disable('x-powered-by');
