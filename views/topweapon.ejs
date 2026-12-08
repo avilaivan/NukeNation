@@ -1,15 +1,16 @@
 <%- include('partials/head') %>
 <section class="page-head wrap">
   <h1>TopWeapon <span class="badge badge-pending" style="vertical-align:middle">Beta: solo staff</span></h1>
-  <p>Kills por arma y ACEs registrados por el plugin topweapon.sp. Cuando se haga público, esta sección se habilita para todos.</p>
+  <p>Kills por arma y ACEs registrados por el plugin topweapon.sp desde el <%= since %>. Cuando se haga público, esta sección se habilita para todos.</p>
+  <p class="muted">Estas kills no coinciden con las del ranking: el ranking suma toda la historia del jugador, y TopWeapon cuenta solo desde el <%= since %> y no registra kills a bots, entre compañeros ni con menos de 2 jugadores reales.</p>
 </section>
 <section class="wrap" style="display:grid;grid-template-columns:1.4fr 1fr;gap:24px" data-stack>
   <div>
     <h2 style="font-size:1.3rem">Armas</h2>
     <% if (weapons.length) { %>
     <div class="table-wrap"><table>
-      <thead><tr><th>Arma</th><th class="num">Kills totales</th><th>Líder</th><th class="num">Kills líder</th></tr></thead>
-      <tbody><% weapons.forEach((w) => { %><tr><td class="mono"><%= w.weapon %></td><td class="num"><%= fmtNumber(w.total) %></td><td><%= w.leader %></td><td class="num"><%= fmtNumber(w.leader_kills) %></td></tr><% }) %></tbody>
+      <thead><tr><th>Arma</th><th class="num">Kills totales</th><th class="num">Jugadores</th><th>Líder</th><th class="num">Kills líder</th></tr></thead>
+      <tbody><% weapons.forEach((w) => { %><tr><td class="mono"><%= w.weapon %></td><td class="num"><%= fmtNumber(w.total) %></td><td class="num"><%= fmtNumber(w.players) %></td><td><% if (w.leader_steamid64) { %><a href="/perfil/<%= w.leader_steamid64 %>"><%= w.leader %></a><% } else { %><%= w.leader %><% } %></td><td class="num"><%= fmtNumber(w.leader_kills) %></td></tr><% }) %></tbody>
     </table></div>
     <% } else { %><div class="empty">Sin datos todavía. Revisá que topweapon.sp use una conexión MySQL (ver docs/SERVIDOR.md).</div><% } %>
   </div>

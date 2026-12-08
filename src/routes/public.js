@@ -113,7 +113,7 @@ router.get('/perfil/:id', asyncH(async (req, res) => {
       memberSince: webUser?.created_at,
     },
     isOwn: viewer?.steamid64 === id,
-    admin, vipInfo, stats, level, medals, history, weapons, canSeeWeapons, levels: vip.LEVELS,
+    admin, vipInfo, stats, level, medals, history, weapons, canSeeWeapons, levels: vip.LEVELS, weaponsSince: ranking.TOPWEAPON_SINCE,
   });
 }));
 
@@ -137,7 +137,7 @@ router.get('/topweapon', asyncH(async (req, res) => {
     return res.status(404).render('error', { title: 'No encontrado', message: 'La página no existe.' });
   }
   const [weapons, aces] = await Promise.all([ranking.topWeapons(), ranking.topAces()]);
-  res.render('topweapon', { title: 'TopWeapon (beta) | Nuke Nation', weapons, aces });
+  res.render('topweapon', { title: 'TopWeapon (beta) | Nuke Nation', weapons, aces, since: ranking.TOPWEAPON_SINCE });
 }));
 
 router.get('/health', (req, res) => res.json({ ok: true, bot: require('../services/discord-bot').status() }));

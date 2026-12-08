@@ -109,14 +109,31 @@ async function summary() {
 }
 
 // ---------------- TopWeapon (por ahora solo admins) ----------------
+// topweapon.sp empezó a contar el 7/12/2026: sus kills NO son comparables con las de LevelRanks
+// (que son de toda la historia del jugador). Además topweapon no cuenta kills a bots, entre
+// compañeros, con sv_cheats ni con menos de 2 jugadores reales.
+const TOPWEAPON_SINCE = '7/12/2026';
+
+// Total por arma + líder (nombre y kills de la MISMA fila). Empate: gana quien llegó primero
+// a esa cantidad (last_updated más viejo). El nombre es el último que usó el jugador.
 async function topWeapons(limit = 40) {
   try {
-    return await db.query(
-      `SELECT w.weapon, SUM(w.kills) total,
-        (SELECT w2.name FROM nn_topweapon_kills w2 WHERE w2.weapon = w.weapon ORDER BY w2.kills DESC LIMIT 1) leader,
-        (SELECT w2.kills FROM nn_topweapon_kills w2 WHERE w2.weapon = w.weapon ORDER BY w2.kills DESC LIMIT 1) leader_kills
-       FROM nn_topweapon_kills w GROUP BY w.weapon ORDER BY total DESC LIMIT ?`, [limit],
+    const rows = await db.query(
+      `WITH ranked AS (
+         SELECT weapon, steamid, kills,
+           SUM(kills) OVER (PARTITION BY weapon) total,
+           COUNT(*) OVER (PARTITION BY weapon) players,
+           ROW_NUMBER() OVER (PARTITION BY weapon ORDER BY kills DESC, last_updated ASC, steamid) rn
+         FROM nn_topweapon_kills WHERE kills > 0),
+       names AS (
+         SELECT steamid, name FROM (
+           SELECT steamid, name, ROW_NUMBER() OVER (PARTITION BY steamid ORDER BY last_updated DESC) rn
+           FROM nn_topweapon_kills) x WHERE rn = 1)
+       SELECT r.weapon, r.total, r.players, r.steamid leader_steamid, n.name leader, r.kills leader_kills
+       FROM ranked r JOIN names n ON n.steamid = r.steamid
+       WHERE r.rn = 1 ORDER BY r.total DESC, r.weapon LIMIT ?`, [limit],
     );
+    return rows.map((r) => ({ ...r, total: Number(r.total), leader_steamid64: steam.fromSteam2(r.leader_steamid) }));
   } catch (e) {
     if (e.code === 'ER_NO_SUCH_TABLE') return [];
     throw e;
@@ -135,7 +152,7 @@ async function topAces(limit = 20) {
 async function playerWeapons(steamid64) {
   try {
     return await db.query(
-      'SELECT weapon, kills FROM nn_topweapon_kills WHERE steamid IN (?, ?) ORDER BY kills DESC LIMIT 15',
+      'SELECT weapon, SUM(kills) kills FROM nn_topweapon_kills WHERE steamid IN (?, ?) GROUP BY weapon ORDER BY kills DESC',
       [steam.toSteam2(steamid64, 'STEAM_0'), steam.toSteam2(steamid64, 'STEAM_1')],
     );
   } catch (_) {
@@ -175,4 +192,4 @@ async function enrich(rows) {
 }
 
 module.exports = {
-  ORDERS, TIERS, top, playerStats, summary, topWeapons, topAces, playerWeapons, rankInfo };
+  ORDERS, TIERS, top, playerStats, summary, topWeapons, topAces, playerWeapons, rankInfo, TOPWEAPON_SINCE };
