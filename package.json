@@ -15,7 +15,8 @@
     "check": "node scripts/check-connections.js",
     "migrate:sqlite": "node scripts/migrate-sqlite-to-mysql.js",
     "import:modules": "node scripts/import-module-configs.js",
-    "discord:check": "node scripts/discord-check.js"
+    "discord:check": "node scripts/discord-check.js",
+    "steam:sync": "node scripts/sync-steam-profiles.js"
   },
   "dependencies": {
     "compression": "^1.8.2",

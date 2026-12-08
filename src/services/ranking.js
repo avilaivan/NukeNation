@@ -2,6 +2,7 @@
 const db = require('../db');
 const config = require('../config');
 const steam = require('./steam');
+const profiles = require('./profiles');
 const { RANKS, UNRANKED } = require('../data/ranks');
 const ADMINS = require('../data/admins.json');
 const STAFF = new Map(ADMINS.filter((a) => a.visible !== false).map((a) => [a.steamid64, a.role || 'Staff']));
@@ -149,17 +150,21 @@ async function enrich(rows) {
   if (!rows.length) return rows;
   const ids = rows.map((r) => r.steamid64).filter(Boolean);
   const accs = ids.map((id) => steam.toAccountId(id));
-  const [users, vips] = await Promise.all([
+  const [users, vips, prof] = await Promise.all([
     db.query('SELECT steamid64, persona_name, avatar FROM web_users WHERE steamid64 IN (?)', [ids]).catch(() => []),
     db.query('SELECT account_id, vip_group, expires FROM vip_users WHERE account_id IN (?) AND (expires = 0 OR expires > UNIX_TIMESTAMP())', [accs]).catch(() => []),
+    profiles.getProfiles(ids),
   ]);
   const u = new Map(users.map((x) => [x.steamid64, x]));
   const v = new Map(vips.map((x) => [Number(x.account_id), x]));
   for (const r of rows) {
+    // nombre y foto: primero los de quien entró a la web, si no los del caché de Steam
     const wu = u.get(r.steamid64);
+    const sp = prof.get(r.steamid64);
     r.gameName = r.name;
-    if (wu?.persona_name) r.name = wu.persona_name;
-    r.avatar = wu?.avatar || '';
+    const persona = wu?.persona_name || sp?.persona_name;
+    if (persona) r.name = persona;
+    r.avatar = wu?.avatar || sp?.avatar || '';
     const vv = v.get(steam.toAccountId(r.steamid64));
     r.vip = vv ? String(vv.vip_group) : null;
     r.staff = STAFF.get(r.steamid64) || null;

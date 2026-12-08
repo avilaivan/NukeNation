@@ -128,6 +128,11 @@ async function start() {
   }
   app.listen(config.port, () => console.log(`Nuke Nation web en ${config.baseUrl} (puerto ${config.port})`));
 
+  // Nombres y fotos de Steam de todos los jugadores: al arrancar y una vez por día
+  const profiles = require('./services/profiles');
+  setTimeout(() => profiles.syncAll().catch(() => {}), 30 * 1000);
+  setInterval(() => profiles.syncAll().catch(() => {}), 24 * 60 * 60 * 1000);
+
   // Bot de Discord 24/7 (solo lectura de anuncios, reglas, info y VIP)
   require('./services/discord-bot').start();
 

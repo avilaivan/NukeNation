@@ -86,6 +86,18 @@ CREATE TABLE IF NOT EXISTS `web_news` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Perfiles de Steam (nombre y foto) de todos los jugadores del ranking, cacheados desde la API de Steam
+CREATE TABLE IF NOT EXISTS `web_steam_profiles` (
+  `steamid64`    VARCHAR(20)  NOT NULL,
+  `persona_name` VARCHAR(64)  NOT NULL DEFAULT '',
+  `avatar`       VARCHAR(255) NOT NULL DEFAULT '',
+  `profile_url`  VARCHAR(255) NOT NULL DEFAULT '',
+  `country`      CHAR(2)      NULL,
+  `updated_at`   DATETIME     NOT NULL,
+  PRIMARY KEY (`steamid64`),
+  KEY `idx_updated` (`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---------------------------------------------------------------------------
 -- Tablas del juego (formato identico al que crean los plugins)
 -- ---------------------------------------------------------------------------
