@@ -1,7 +1,7 @@
-"""Recorta la planilla de 18 rangos (3 columnas x 6 filas) en public/img/ranks/1.png ... 18.png.
+"""Recorta la planilla de 18 rangos (3 columnas x 6 filas) en public/img/ranks/1.webp ... 18.webp.
 
 Uso:  python tools/crop-ranks.py ruta/a/la/planilla.jpg
-Requiere: pip install opencv-python numpy
+Requiere: pip install opencv-python numpy pillow
 
 Orden de la planilla (columna por columna, de arriba hacia abajo):
   col 1: Silver I, II, III, IV, Silver Elite, Silver Elite Master        -> 1..6
@@ -16,23 +16,32 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'img' / 'ranks'
 
 
 def find_plates(img):
+    """Prueba umbrales de brillo de mayor a menor hasta encontrar las 18 placas.
+    Las placas plateadas se separan bien con umbral alto; las azules (Gold Nova) necesitan uno más bajo."""
     H, W = img.shape[:2]
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    mask = (gray > 165).astype(np.uint8) * 255
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
-    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    boxes = []
-    for c in contours:
-        x, y, w, h = cv2.boundingRect(c)
-        # placa: más ancha que alta (~2.5:1) y de un tamaño razonable respecto de la planilla
-        if w > W * 0.12 and h > H * 0.06 and 1.8 < w / h < 3.6:
-            boxes.append((x, y, w, h))
-    return boxes
+    best = []
+    for t in (165, 150, 135, 120, 100, 85):
+        mask = (gray > t).astype(np.uint8) * 255
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        boxes = []
+        for c in contours:
+            x, y, w, h = cv2.boundingRect(c)
+            # placa completa: ~20% del ancho de la planilla, proporción ~2.5:1
+            if W * 0.16 < w < W * 0.25 and 2.1 < w / h < 3.0:
+                boxes.append((x, y, w, h))
+        if len(boxes) == 18:
+            return boxes
+        if len(boxes) > len(best) and len(boxes) < 18:
+            best = boxes
+    return best
 
 
 def main():
@@ -53,8 +62,15 @@ def main():
     for col in cols:
         for (x, y, w, h) in col:
             n += 1
-            cv2.imwrite(str(OUT / f'{n}.png'), img[y:y + h, x:x + w])
-            print(f'{n:2d}: {w}x{h} -> {OUT / f"{n}.png"}')
+            # esquinas redondeadas transparentes y WebP (más liviano que PNG)
+            plate = Image.fromarray(cv2.cvtColor(img[y:y + h, x:x + w], cv2.COLOR_BGR2RGB)).convert('RGBA')
+            mask = Image.new('L', plate.size, 0)
+            ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), 7, fill=255)
+            plate.putalpha(mask)
+            for old in OUT.glob(f'{n}.*'):
+                old.unlink()  # evita que quede un PNG viejo compitiendo con el WebP
+            plate.save(OUT / f'{n}.webp', 'WEBP', quality=88, method=6)
+            print(f'{n:2d}: {w}x{h} -> {OUT / f"{n}.webp"}')
 
 
 if __name__ == '__main__':

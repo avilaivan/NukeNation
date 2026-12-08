@@ -25,7 +25,10 @@
   const n = Math.max(1, idx - groupStart + 1);
   const img = (typeof rankImages !== 'undefined' && rank && rank.index > 0) ? rankImages[rank.index] : null;
   const uid = 'rk' + tier + idx + Math.random().toString(36).slice(2, 7);
-  const sz = { sm: [54, 22], md: [84, 34], lg: [132, 53] }[typeof size !== 'undefined' ? size : 'sm'] || [54, 22];
+  const sizeKey = typeof size !== 'undefined' ? size : 'sm';
+  // las insignias en imagen tienen más detalle: se muestran un poco más grandes (proporción 2.5:1)
+  const sz = img ? ({ sm: [70, 28], md: [110, 44], lg: [160, 64] }[sizeKey] || [70, 28])
+    : ({ sm: [54, 22], md: [84, 34], lg: [132, 53] }[sizeKey] || [54, 22]);
   const star = (x, y, r) => {
     let d = '';
     for (let i = 0; i < 10; i++) {

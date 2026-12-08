@@ -395,7 +395,7 @@ tr.row-staff td:first-child { box-shadow: inset 3px 0 0 var(--isotope); }
 .top-label { font-family: var(--font-display); letter-spacing: .3em; font-size: .9rem; color: var(--pc2); margin: 8px 0 2px; }
 .top-card .player-link { font-size: 1.2rem; font-weight: 700; display: inline-flex; gap: 8px; align-items: center; justify-content: center; max-width: 100%; }
 .top-card .player-link > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.top-card .rank-cell { justify-content: center; margin: 8px 0 4px; }
+.top-card .rank-cell { justify-content: center; margin: 10px 0 6px; flex-direction: column; gap: 6px; }
 .top-card .pts { font-family: var(--font-display); font-size: 2.3rem; color: var(--pc2); line-height: 1; }
 .top-card .pts small { font-family: var(--font-body); font-size: .82rem; color: var(--dim); margin-left: 4px; }
 .top-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: calc(100% + 44px); margin: 20px -22px 0; border-top: 1px solid var(--hair); }

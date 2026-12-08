@@ -1,7 +1,8 @@
-Imágenes de rango opcionales.
+Insignias de rango (1.webp ... 18.webp), recortadas de la planilla de rangos de CS:GO con:
 
-Si colocás acá archivos llamados 1.png ... 18.png (o .webp / .svg), la web los usa
-automáticamente en lugar de las insignias dibujadas en SVG (reiniciar el servicio).
-El número es el rango de LevelRanks: 1 = Plata I ... 18 = Élite Global.
+    python tools/crop-ranks.py ruta/a/la/planilla.jpg
 
-Usá solo imágenes que tengas derecho a publicar.
+1-6 Silver, 7-10 Gold Nova, 11-14 Master Guardian, 15-16 Legendary Eagle,
+17 Supreme Master First Class, 18 The Global Elite.
+Si falta alguna imagen, la web usa la insignia SVG propia para ese rango.
+Los jugadores sin rango (rango 0 en LevelRanks) muestran "Sin rango".
