@@ -3,13 +3,15 @@ const users = require('./services/users');
 
 // Token CSRF por sesion para todos los formularios POST (los webhooks quedan fuera)
 function csrf(req, res, next) {
-  if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString('hex');
-  res.locals.csrf = req.session.csrf;
+  // El token solo se crea con sesión iniciada (todos los formularios son de usuarios logueados).
+  // Así las visitas anónimas, buscadores y el ping de KEEP_AWAKE no crean filas en web_sessions.
+  if (!req.session.csrf && req.session.user) req.session.csrf = crypto.randomBytes(24).toString('hex');
+  res.locals.csrf = req.session.csrf || '';
   if (req.method === 'POST') {
     const sent = req.body?._csrf || req.get('x-csrf-token');
     const a = Buffer.from(String(sent || ''));
-    const b = Buffer.from(req.session.csrf);
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    const b = Buffer.from(String(req.session.csrf || ''));
+    if (!b.length || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
       return res.status(403).render('error', { title: 'Sesión expirada', message: 'El formulario expiró. Volvé a intentarlo.' });
     }
   }
