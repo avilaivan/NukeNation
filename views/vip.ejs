@@ -18,6 +18,15 @@
       <% }) %>
     </div>
 
+    <% if (vipPosts.length) { %>
+    <h2 style="margin-top:56px" id="novedades">Novedades del VIP</h2>
+    <div class="news-full">
+      <% vipPosts.forEach((p) => { %>
+        <article class="news-item"><div class="content"><%- p.html %></div><% if (p.image) { %><img class="hero-img" src="<%= p.image %>" alt="" loading="lazy"><% } %></article>
+      <% }) %>
+    </div>
+    <% } %>
+
     <h2 style="margin-top:56px" id="como-funciona">Cómo funciona</h2>
     <ol class="rules" style="max-width:none">
       <li><div><h3>Iniciá sesión con Steam</h3><p>Así sabemos a qué cuenta darle el VIP. No vemos tu contraseña: el login es en la página oficial de Steam.</p></div></li>
@@ -76,6 +85,11 @@
         <% } %>
       </form>
     <% } %>
+    <div class="notice" style="margin-top:18px">
+      <strong>¿Estás fuera de Argentina?</strong> El VIP cuesta <strong>US$ <%= price.priceUsd %></strong>.
+      Abrí un ticket en nuestro Discord y el staff te pasa cómo pagar y te activa el VIP.
+      <a class="btn btn-ghost btn-sm btn-block" style="margin-top:12px" href="<%= config.discord.ticketUrl || ('https://discord.gg/' + config.discord.invite) %>" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-discord"/></svg>Abrir ticket en Discord</a>
+    </div>
     <p class="small muted" style="margin:16px 0 0">Una compra = 1 mes. Para sumar meses, hacé otra compra cuando termines la actual.</p>
   </aside>
 </section>

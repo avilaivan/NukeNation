@@ -80,7 +80,8 @@
         <div class="muted small">Desde Argentina, con Mercado Pago</div>
         <div class="price"><%= fmtMoney(price.priceArs, 'ARS') %></div>
         <div class="muted small" style="margin-bottom:18px"><%= price.days %> días de VIP</div>
-        <div class="muted small">Equivale a unos US$ <%= price.priceUsd %></div>
+        <div class="muted small" style="margin-bottom:18px">Equivale a unos US$ <%= price.priceUsd %></div>
+        <div class="muted small">Desde el exterior: US$ <%= price.priceUsd %> por ticket en Discord</div>
       </div>
     </div>
   </div>

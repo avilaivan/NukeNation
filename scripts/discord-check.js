@@ -40,4 +40,6 @@ async function get(path) {
   console.log('');
   await check('noticias', (process.env.DISCORD_NEWS_CHANNEL_ID || '').split(',').map((s) => s.trim()).filter(Boolean));
   await check('reglas  ', [process.env.DISCORD_RULES_CHANNEL_ID].filter(Boolean));
+  await check('info    ', [process.env.DISCORD_INFO_CHANNEL_ID].filter(Boolean));
+  await check('vip     ', [process.env.DISCORD_VIP_CHANNEL_ID].filter(Boolean));
 })().catch((e) => { console.error('Error:', e.message); process.exit(1); });

@@ -4,13 +4,15 @@ const env = (k, d) => (process.env[k] !== undefined && process.env[k] !== '' ? p
 const num = (k, d) => Number(env(k, d));
 const bool = (k, d) => String(env(k, d)).toLowerCase() === 'true';
 
-const BASE_URL = env('BASE_URL', 'http://localhost:3000').replace(/\/+$/, '');
+// En Render, mientras no haya dominio propio, se usa la dirección que asigna Render (RENDER_EXTERNAL_URL)
+const BASE_URL = env('BASE_URL', env('RENDER_EXTERNAL_URL', 'http://localhost:3000')).replace(/\/+$/, '');
 
 module.exports = {
   isProd: env('NODE_ENV', 'development') === 'production',
   port: num('PORT', 3000),
   baseUrl: BASE_URL,
   trustProxy: num('TRUST_PROXY', 1),
+  keepAwake: bool('KEEP_AWAKE', 'false'), // plan gratis de Render: evita que el servicio se duerma
   sessionSecret: env('SESSION_SECRET', 'dev-only-cambiar-en-produccion'),
 
   db: {
@@ -59,10 +61,15 @@ module.exports = {
 
   discord: {
     invite: env('DISCORD_INVITE', 'TSVTYeHz4'),
+    // dónde abren ticket los que pagan desde el exterior (canal de tickets o la invitación)
+    ticketUrl: env('DISCORD_TICKET_URL', ''),
     botToken: env('DISCORD_BOT_TOKEN', ''),
     // uno o varios canales (noticias, anuncios...) separados por coma
     newsChannelIds: env('DISCORD_NEWS_CHANNEL_ID', '').split(',').map((s) => s.trim()).filter(Boolean),
     rulesChannelId: env('DISCORD_RULES_CHANNEL_ID', ''),
+    infoChannelId: env('DISCORD_INFO_CHANNEL_ID', ''), // info del servidor -> /servidor
+    vipChannelId: env('DISCORD_VIP_CHANNEL_ID', ''),   // novedades del VIP -> /vip
+    botEnabled: bool('DISCORD_BOT_ENABLED', 'true'),   // conexión 24/7 al gateway (bot en línea)
   },
 
   // SteamID64 separados por coma con acceso al panel /admin (ademas de los admins con flag "z" en data/admins.json)

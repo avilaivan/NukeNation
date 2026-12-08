@@ -159,7 +159,7 @@ async function getRules(fallback) {
   return data;
 }
 
-function clearNewsCache() { newsCache = { at: 0, data: [] }; rulesCache = { at: 0, data: null }; }
+function clearNewsCache() { newsCache = { at: 0, data: [] }; rulesCache = { at: 0, data: null }; postsCache.clear(); }
 
 async function getInvite() {
   if (inviteCache.data && Date.now() - inviteCache.at < 10 * 60 * 1000) return inviteCache.data;
@@ -184,4 +184,49 @@ async function getInvite() {
   return inviteCache.data;
 }
 
-module.exports = { getNews, getRules, getInvite, clearNewsCache, discordMarkdown, parseRules };
+// ---------------- Canales de contenido (info del servidor, VIP) ----------------
+// Muestran en la web lo publicado en un canal de Discord, en el orden en que se escribió.
+const postsCache = new Map(); // channelId -> { at, data }
+
+function toPost(m) {
+  const embed = m.embeds?.[0];
+  const content = m.content || [embed?.title, embed?.description].filter(Boolean).join('\n');
+  const fields = (m.embeds || []).flatMap((e) => e.fields || []).map((f) => `**${f.name}**\n${f.value}`).join('\n\n');
+  const text = [content, fields].filter(Boolean).join('\n\n');
+  return {
+    id: m.id,
+    html: discordMarkdown(text, m),
+    image: m.attachments?.find((a) => /^image\//.test(a.content_type || ''))?.url || embed?.image?.url || null,
+    date: new Date(m.edited_timestamp || m.timestamp),
+  };
+}
+
+async function getChannelPosts(channelId, limit = 20) {
+  if (!config.discord.botToken || !channelId) return [];
+  const c = postsCache.get(channelId);
+  if (c && Date.now() - c.at < 5 * 60 * 1000) return c.data;
+  let data = c?.data || [];
+  try {
+    const msgs = (await channelMessages(channelId, limit)).reverse();
+    data = msgs.filter((m) => m.type === 0 || m.type === 19).filter((m) => m.content || m.embeds?.length || m.attachments?.length).map(toPost);
+  } catch (e) { console.warn('[discord] canal', channelId, e.message); }
+  postsCache.set(channelId, { at: Date.now(), data });
+  return data;
+}
+
+// El bot avisa qué canal cambió y se invalida solo esa parte
+function invalidateChannel(channelId) {
+  const d = config.discord;
+  if (d.newsChannelIds.includes(channelId)) newsCache = { at: 0, data: [] };
+  if (channelId === d.rulesChannelId) rulesCache = { at: 0, data: null };
+  postsCache.delete(channelId);
+}
+
+function watchedChannels() {
+  const d = config.discord;
+  return [...d.newsChannelIds, d.rulesChannelId, d.infoChannelId, d.vipChannelId].filter(Boolean);
+}
+
+module.exports = {
+  getNews, getRules, getInvite, clearNewsCache, discordMarkdown, parseRules, getChannelPosts, invalidateChannel, watchedChannels,
+};

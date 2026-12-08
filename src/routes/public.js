@@ -33,8 +33,8 @@ router.get('/api/status', asyncH(async (req, res) => {
 }));
 
 router.get('/servidor', asyncH(async (req, res) => {
-  const [status, invite] = await Promise.all([serverStatus.getStatus(), discord.getInvite()]);
-  res.render('server', { title: 'Servidor | Nuke Nation', status, invite });
+  const [status, invite, info] = await Promise.all([serverStatus.getStatus(), discord.getInvite(), discord.getChannelPosts(config.discord.infoChannelId)]);
+  res.render('server', { title: 'Servidor | Nuke Nation', status, invite, info });
 }));
 
 router.get('/ranking', asyncH(async (req, res) => {
@@ -137,6 +137,6 @@ router.get('/topweapon', asyncH(async (req, res) => {
   res.render('topweapon', { title: 'TopWeapon (beta) | Nuke Nation', weapons, aces });
 }));
 
-router.get('/health', (req, res) => res.json({ ok: true }));
+router.get('/health', (req, res) => res.json({ ok: true, bot: require('../services/discord-bot').status() }));
 
 module.exports = router;

@@ -25,5 +25,16 @@
     </a>
   </div>
 </section>
+<% if (info.length) { %>
+<section class="wrap" style="margin-top:56px">
+  <h2>Información del servidor</h2>
+  <div class="news-full">
+    <% info.forEach((p) => { %>
+      <article class="news-item"><div class="content"><%- p.html %></div><% if (p.image) { %><img class="hero-img" src="<%= p.image %>" alt="" loading="lazy"><% } %></article>
+    <% }) %>
+  </div>
+  <p class="muted small">Publicado en el Discord de Nuke Nation.</p>
+</section>
+<% } %>
 <style>@media (max-width:900px){[data-stack]{grid-template-columns:1fr!important}}</style>
 <%- include('partials/footer') %>

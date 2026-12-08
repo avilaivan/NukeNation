@@ -7,6 +7,7 @@ const orders = require('../services/orders');
 const vip = require('../services/vip');
 const mp = require('../services/mercadopago');
 const paypal = require('../services/paypal');
+const discord = require('../services/discord');
 const audit = require('../services/audit');
 const content = require('../data/content');
 
@@ -23,6 +24,7 @@ router.get('/vip', asyncH(async (req, res) => {
     title: 'VIP Mítico | Nuke Nation',
     benefits: content.VIP_BENEFITS, faq: content.FAQ, price: config.vip,
     current, pending, mpEnabled: mp.enabled(), ppEnabled: paypal.enabled(),
+    vipPosts: await discord.getChannelPosts(config.discord.vipChannelId),
   });
 }));
 

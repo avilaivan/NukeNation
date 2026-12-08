@@ -128,6 +128,17 @@ async function start() {
   }
   app.listen(config.port, () => console.log(`Nuke Nation web en ${config.baseUrl} (puerto ${config.port})`));
 
+  // Bot de Discord 24/7 (solo lectura de anuncios, reglas, info y VIP)
+  require('./services/discord-bot').start();
+
+  // Plan gratis de Render: el servicio se duerme tras 15 min sin visitas y con él el bot.
+  // Un pedido propio cada 10 min a la dirección pública lo mantiene despierto.
+  if (config.keepAwake && config.baseUrl.startsWith('https://')) {
+    setInterval(() => {
+      fetch(`${config.baseUrl}/health`, { signal: AbortSignal.timeout(15000) }).catch(() => {});
+    }, 10 * 60 * 1000);
+  }
+
   // Conciliacion de pagos pendientes (por si algun webhook no llega)
   setInterval(() => orders.reconcile().catch((e) => console.warn('[reconcile]', e.message)), 5 * 60 * 1000);
 }
