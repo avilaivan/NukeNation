@@ -52,7 +52,7 @@ Render no tiene IP fija en planes básicos: el usuario MySQL de GarryHost debe p
 
 - Cambios de módulos/colores hechos en la web se aplican al **reconectar** (clientprefs carga las cookies al entrar).
 - El estado del servidor usa consultas A2S por UDP desde Render al puerto 27055.
-- La invitación de Discord `TSVTYeHz4` vence el 2027-01-06: crear una permanente y cambiar `DISCORD_INVITE`.
+- Invitación de Discord permanente: `TCbYvtrUJM` (variable `DISCORD_INVITE`).
 - Mientras `levels_ranks` siga en SQLite, el ranking web queda congelado (`npm run check` lo avisa).
 
 ## Checklist de prueba de pagos (sandbox)

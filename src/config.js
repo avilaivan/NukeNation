@@ -60,7 +60,7 @@ module.exports = {
   },
 
   discord: {
-    invite: env('DISCORD_INVITE', 'TSVTYeHz4'),
+    invite: env('DISCORD_INVITE', 'TCbYvtrUJM'),
     // dónde abren ticket los que pagan desde el exterior (canal de tickets o la invitación)
     ticketUrl: env('DISCORD_TICKET_URL', ''),
     botToken: env('DISCORD_BOT_TOKEN', ''),

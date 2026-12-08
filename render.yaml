@@ -68,5 +68,7 @@ services:
         value: "1366093036378914847"   # #info-server-css
       - key: DISCORD_VIP_CHANNEL_ID
         value: "1455955625954508923"    # #vip-css
+      - key: DISCORD_INVITE
+        value: TCbYvtrUJM   # invitación permanente y neutral del servidor
       - key: DISCORD_TICKET_URL
         value: https://discord.com/channels/1291107551005511752/1291136016584806481   # #tickets
