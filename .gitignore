@@ -12,3 +12,7 @@ Thumbs.db
 .claude/
 # Credenciales completadas (no subir)
 CREDENCIALES.md
+# Archivos bajados del servidor de juego (contraseñas y datos de jugadores)
+game-config/*.sq3
+game-config/*.cfg
+*.sq3
