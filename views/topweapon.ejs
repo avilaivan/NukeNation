@@ -3,25 +3,87 @@
   <h1>Top armas</h1>
   <p>Kills por arma y ACEs del servidor. Desde el <%= since %>.</p>
 </section>
-<section class="wrap" style="display:grid;grid-template-columns:1.4fr 1fr;gap:24px" data-stack>
-  <div>
-    <h2 style="font-size:1.3rem">Armas</h2>
-    <% if (weapons.length) { %>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Arma</th><th class="num">Kills totales</th><th class="num">Jugadores</th><th>Líder</th><th class="num">Kills líder</th></tr></thead>
-      <tbody><% weapons.forEach((w) => { %><tr><td class="mono"><%= w.weapon %></td><td class="num"><%= fmtNumber(w.total) %></td><td class="num"><%= fmtNumber(w.players) %></td><td><% if (w.leader_steamid64) { %><a href="/perfil/<%= w.leader_steamid64 %>"><%= w.leader %></a><% } else { %><%= w.leader %><% } %></td><td class="num"><%= fmtNumber(w.leader_kills) %></td></tr><% }) %></tbody>
-    </table></div>
-    <% } else { %><div class="empty">Sin datos todavía.</div><% } %>
+
+<section class="wrap armory">
+  <div class="tw-strip">
+    <div><b><%= fmtNumber(totals.kills) %></b><span>kills con armas</span></div>
+    <div><b><%= fmtNumber(totals.players) %></b><span>jugadores</span></div>
+    <div><b><%= fmtNumber(totals.weapons) %></b><span>armas usadas</span></div>
+    <div><b><%= fmtNumber(totals.aces) %></b><span>ACEs</span></div>
   </div>
-  <div>
-    <h2 style="font-size:1.3rem">ACEs</h2>
-    <% if (aces.length) { %>
-    <div class="table-wrap"><table>
-      <thead><tr><th>#</th><th>Jugador</th><th class="num">ACEs</th></tr></thead>
-      <tbody><% aces.forEach((a, i) => { %><tr><td class="pos"><%= i + 1 %></td><td><%= a.name %></td><td class="num"><%= a.aces %></td></tr><% }) %></tbody>
-    </table></div>
-    <% } else { %><div class="empty">Nadie hizo un ACE todavía.</div><% } %>
+
+  <% if (weapons.length) { %>
+  <div class="tw-tools" data-armory>
+    <div class="row">
+      <label class="sr-only" for="tw-q">Buscar arma</label>
+      <input class="input" id="tw-q" type="search" placeholder="Buscar arma: AWP, deagle, cuchillo…" autocomplete="off" data-armory-q>
+      <form class="tw-player" method="get" action="/buscar" role="search">
+        <label class="sr-only" for="tw-p">Buscar jugador</label>
+        <input class="input" id="tw-p" name="q" placeholder="Buscar jugador o STEAM_0:X:Y">
+        <button class="btn btn-sm" type="submit">Ver sus armas</button>
+      </form>
+    </div>
+    <nav class="seg" aria-label="Filtrar por tipo de arma">
+      <button type="button" data-cat="" aria-current="true">Todas</button>
+      <% cats.forEach(([c, label]) => { %><button type="button" data-cat="<%= c %>"><%= label %></button><% }) %>
+    </nav>
   </div>
+
+  <div class="wgrid" data-armory-grid>
+    <% weapons.forEach((w) => { const lead = w.top[0] ? w.top[0].kills : 1; %>
+      <a class="wcard" href="/topweapon/<%= w.key %>" data-cat="<%= w.cat %>" data-search="<%= (w.name + ' ' + w.key + ' ' + w.catName).toLowerCase() %>">
+        <span class="wghost" aria-hidden="true"><%= w.name %></span>
+        <header>
+          <span class="wcat"><%= w.catName %></span>
+          <span class="wmeta"><%= fmtNumber(w.players) %> <%= w.players === 1 ? 'jugador' : 'jugadores' %></span>
+        </header>
+        <h3 class="wname"><%= w.name %></h3>
+        <div class="wtotal"><b><%= fmtNumber(w.total) %></b> kills</div>
+        <ol class="wtop">
+          <% w.top.forEach((p) => { %>
+            <li class="m<%= p.pos %>">
+              <span class="wpos"><%= p.pos %></span>
+              <% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %>
+              <span class="wwho"><span class="wn"><%= p.name %></span><span class="wbar"><i style="width:<%= Math.max(4, Math.round(p.kills * 100 / lead)) %>%"></i></span></span>
+              <b><%= fmtNumber(p.kills) %></b>
+            </li>
+          <% }) %>
+        </ol>
+        <span class="wmore">Ver ranking completo</span>
+      </a>
+    <% }) %>
+  </div>
+  <p class="empty" data-armory-empty hidden>Ningún arma coincide con la búsqueda.</p>
+  <% } else { %>
+    <div class="empty">Todavía no hay kills registradas.</div>
+  <% } %>
 </section>
-<style>@media (max-width:900px){[data-stack]{grid-template-columns:1fr!important}}</style>
+
+<section class="wrap aces-block" id="aces">
+  <div class="sec-head">
+    <h2>ACEs</h2>
+    <p class="muted">5 bajas en una misma ronda.</p>
+  </div>
+  <% if (aces.length) { %>
+    <div class="tag-podium">
+      <% aces.slice(0, 3).forEach((p) => { %><%- include('partials/dogtag', { p, value: p.aces, unit: p.aces === 1 ? 'ACE' : 'ACEs', sub: '' }) %><% }) %>
+    </div>
+    <% if (aces.length > 3) { %>
+    <div class="table-wrap tw-list">
+      <table>
+        <thead><tr><th>#</th><th>Jugador</th><th class="num">ACEs</th></tr></thead>
+        <tbody>
+          <% aces.slice(3).forEach((p) => { %>
+            <tr><td class="pos"><%= p.pos %></td>
+              <td><a class="player-cell player-link" href="/perfil/<%= p.steamid64 %>"><% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %><span class="names"><div><span class="<%= p.fx ? 'fx-name ' + p.fx : '' %>"><%= p.name %></span></div></span></a></td>
+              <td class="num"><%= p.aces %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  <% } else { %>
+    <div class="empty">Nadie hizo un ACE todavía.</div>
+  <% } %>
+</section>
 <%- include('partials/footer') %>

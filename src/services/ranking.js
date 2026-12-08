@@ -192,4 +192,4 @@ async function enrich(rows) {
 }
 
 module.exports = {
-  ORDERS, TIERS, top, playerStats, summary, topWeapons, topAces, playerWeapons, rankInfo, TOPWEAPON_SINCE };
+  ORDERS, TIERS, top, playerStats, summary, topWeapons, topAces, playerWeapons, rankInfo, TOPWEAPON_SINCE, enrich };

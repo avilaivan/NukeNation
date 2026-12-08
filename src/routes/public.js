@@ -3,6 +3,8 @@ const config = require('../config');
 const { asyncH } = require('../middleware');
 const serverStatus = require('../services/serverStatus');
 const ranking = require('../services/ranking');
+const topweapon = require('../services/topweapon');
+const { weaponInfo } = require('../data/weapons');
 const discord = require('../services/discord');
 const steam = require('../services/steam');
 const users = require('../services/users');
@@ -96,7 +98,7 @@ router.get('/perfil/:id', asyncH(async (req, res) => {
   const [idx, totalUsers, weapons] = await Promise.all([
     webUser ? users.userIndex(id) : 0,
     users.totalUsers().catch(() => 0),
-    ranking.playerWeapons(id),
+    ranking.playerWeapons(id).then((ws) => ws.map((w) => ({ ...w, name: weaponInfo(w.weapon).name }))),
   ]);
   const medals = vip.medalsFor({
     months, vip: vipInfo, role: admin?.role || null, lrRank: stats?.rank?.index || 0, userIndex: idx, pioneerOpen: totalUsers < 100,
@@ -133,10 +135,21 @@ router.get('/buscar', (req, res) => {
   return res.redirect(`/ranking?q=${encodeURIComponent(q)}`);
 });
 
-// TopWeapon: solo datos del plugin topweapon.sp (nn_topweapon_*), nunca de LevelRanks
+// Top armas: SOLO datos del plugin topweapon.sp (nn_topweapon_*), nunca de LevelRanks
 router.get('/topweapon', asyncH(async (req, res) => {
-  const [weapons, aces] = await Promise.all([ranking.topWeapons(), ranking.topAces()]);
-  res.render('topweapon', { title: 'Top armas y ACEs | Nuke Nation', weapons, aces, since: ranking.TOPWEAPON_SINCE });
+  const [data, aces] = await Promise.all([topweapon.overview(), topweapon.aces()]);
+  res.render('topweapon', { title: 'Top armas y ACEs | Nuke Nation', ...data, aces, since: topweapon.SINCE });
+}));
+
+router.get('/topweapon/:weapon', asyncH(async (req, res) => {
+  const key = String(req.params.weapon).toLowerCase();
+  const [w, weapons] = await Promise.all([topweapon.weapon(key), topweapon.weaponList()]);
+  if (!w) return res.status(404).render('error', { title: 'Arma sin datos', message: 'Todavía no hay kills registradas con esa arma.' });
+  res.render('topweapon-weapon', {
+    title: `Top ${w.name} | Nuke Nation`,
+    description: `Ranking de kills con ${w.name} en Nuke Nation CS:Source: ${w.players} jugadores y ${w.total} kills. Líder: ${w.list[0].name} con ${w.list[0].kills}.`,
+    w, weapons, since: topweapon.SINCE,
+  });
 }));
 
 router.get('/health', (req, res) => res.json({ ok: true, bot: require('../services/discord-bot').status() }));

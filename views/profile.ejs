@@ -85,7 +85,7 @@
         <h3>Armas favoritas</h3>
         <% if (weapons.length) { %>
           <p class="muted small"><%= fmtNumber(weapons.reduce((a, w) => a + Number(w.kills), 0)) %> kills con armas desde el <%= weaponsSince %>.</p>
-          <table><tbody><% weapons.forEach((w) => { %><tr><td class="mono"><%= w.weapon %></td><td class="num"><%= fmtNumber(w.kills) %> kills</td></tr><% }) %></tbody></table>
+          <table><tbody><% weapons.forEach((w) => { %><tr><td><a class="player-link" href="/topweapon/<%= w.weapon %>"><%= w.name %></a></td><td class="num"><%= fmtNumber(w.kills) %> kills</td></tr><% }) %></tbody></table>
         <% } else { %><p class="muted">Todavía sin kills registradas por arma.</p><% } %>
       </div>
     </div>

@@ -71,6 +71,13 @@ router.get('/sitemap.xml', asyncH(async (req, res) => {
         urls.push({ loc: `${config.baseUrl}/perfil/${id}`, lastmod: last, freq: 'weekly', priority: '0.4' });
       }
     } catch (e) { console.warn('[sitemap] perfiles:', e.message); }
+    // Página de cada arma con kills registradas (Top armas)
+    try {
+      const weapons = await db.query('SELECT weapon FROM nn_topweapon_kills WHERE kills > 0 GROUP BY weapon');
+      for (const w of weapons) {
+        if (/^[a-z0-9_]{1,32}$/.test(w.weapon)) urls.push({ loc: `${config.baseUrl}/topweapon/${w.weapon}`, lastmod: today, freq: 'daily', priority: '0.5' });
+      }
+    } catch (e) { console.warn('[sitemap] armas:', e.message); }
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     sitemapCache = {
       at: Date.now(),

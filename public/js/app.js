@@ -421,3 +421,47 @@
     video.play().catch(() => {});
   });
 }());
+
+// Top armas: buscador y filtro por tipo de arma, y buscador de jugadores en la página de cada arma
+(function () {
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\-_.]+/g, '');
+  const tools = document.querySelector('[data-armory]');
+  if (tools) {
+    const q = tools.querySelector('[data-armory-q]');
+    const cards = [...document.querySelectorAll('[data-armory-grid] .wcard')];
+    const empty = document.querySelector('[data-armory-empty]');
+    const btns = [...tools.querySelectorAll('[data-cat]')];
+    let cat = '';
+    const apply = () => {
+      const t = norm(q.value);
+      let shown = 0;
+      for (const c of cards) {
+        const ok = (!cat || c.dataset.cat === cat) && (!t || norm(c.dataset.search).includes(t));
+        c.hidden = !ok;
+        if (ok) shown++;
+      }
+      if (empty) empty.hidden = shown > 0;
+    };
+    q.addEventListener('input', apply);
+    btns.forEach((b) => b.addEventListener('click', () => {
+      cat = b.dataset.cat;
+      btns.forEach((x) => (x === b ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')));
+      apply();
+    }));
+  }
+  document.querySelectorAll('[data-list-q]').forEach((input) => {
+    const body = document.querySelector(input.dataset.listQ);
+    const empty = document.querySelector('[data-list-empty]');
+    if (!body) return;
+    const rows = [...body.rows];
+    input.addEventListener('input', () => {
+      const t = norm(input.value);
+      let shown = 0;
+      for (const r of rows) { const ok = !t || norm(r.dataset.search).includes(t); r.hidden = !ok; if (ok) shown++; }
+      if (empty) empty.hidden = shown > 0;
+    });
+  });
+  // La ficha del arma activa queda visible en la tira de armas
+  const cur = document.querySelector('.wchips [aria-current="page"]');
+  if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+})();

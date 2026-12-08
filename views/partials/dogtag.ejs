@@ -1,0 +1,14 @@
+<%# Chapa de identificación para el podio de Top armas / ACEs.
+    Uso: include('partials/dogtag', { p, value, unit, sub }) — p: jugador con pos 1..3 %>
+<article class="dogtag t<%= p.pos %>">
+  <span class="dt-hole" aria-hidden="true"></span>
+  <span class="dt-pos" aria-hidden="true"><%= p.pos %></span>
+  <div class="dt-avatar">
+    <% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %>
+  </div>
+  <a class="dt-name" href="/perfil/<%= p.steamid64 %>"><span class="fx-name fx-<%= p.pos %>"><%= p.name %></span></a>
+  <% if (p.staff || p.vip) { %><div class="dt-pills"><% if (p.staff) { %><span class="staff-pill<%= p.staff === 'Fundador' ? ' founder' : '' %>"><svg aria-hidden="true"><use href="#i-crosshair"/></svg><%= p.staff === 'Fundador' ? 'FUNDADOR' : 'STAFF' %></span><% } %><% if (p.vip) { %><span class="vip-pill"><svg aria-hidden="true"><use href="#i-diamond"/></svg>VIP</span><% } %></div><% } %>
+  <div class="dt-value"><%= fmtNumber(value) %><small><%= unit %></small></div>
+  <% if (sub) { %><div class="dt-sub"><%= sub %></div><% } %>
+  <span class="dt-serial" aria-hidden="true"><%= p.steamid %></span>
+</article>

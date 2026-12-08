@@ -1,0 +1,48 @@
+<%- include('partials/head') %>
+<section class="wrap armory weapon-page">
+  <a class="back-link" href="/topweapon">Todas las armas</a>
+
+  <nav class="wchips" aria-label="Cambiar de arma">
+    <% weapons.forEach((x) => { %><a href="/topweapon/<%= x.key %>" <%- x.key === w.key ? 'aria-current="page"' : '' %>><%= x.name %></a><% }) %>
+  </nav>
+
+  <header class="whero">
+    <span class="wghost" aria-hidden="true"><%= w.name %></span>
+    <span class="wcat"><%= w.catName %></span>
+    <h1><%= w.name %></h1>
+    <div class="whero-stats">
+      <div><b><%= fmtNumber(w.total) %></b><span>kills</span></div>
+      <div><b><%= fmtNumber(w.players) %></b><span><%= w.players === 1 ? 'jugador' : 'jugadores' %></span></div>
+      <div><b><%= w.list[0].share.toFixed(0) %>%</b><span>del líder</span></div>
+    </div>
+    <p class="muted small">Desde el <%= since %>.</p>
+  </header>
+
+  <div class="tag-podium">
+    <% w.list.slice(0, 3).forEach((p) => { %><%- include('partials/dogtag', { p, value: p.kills, unit: 'kills', sub: p.share.toFixed(1) + '% del total' }) %><% }) %>
+  </div>
+
+  <% if (w.list.length > 3) { %>
+  <div class="tw-tools">
+    <label class="sr-only" for="tw-find">Buscar jugador en esta arma</label>
+    <input class="input" id="tw-find" type="search" placeholder="Buscar jugador en <%= w.name %>…" autocomplete="off" data-list-q="#tw-rows">
+  </div>
+  <div class="table-wrap tw-list">
+    <table>
+      <thead><tr><th>#</th><th>Jugador</th><th class="num">Kills</th><th class="share-col">Del total</th></tr></thead>
+      <tbody id="tw-rows">
+        <% w.list.slice(3).forEach((p) => { %>
+          <tr data-search="<%= String(p.name + ' ' + (p.gameName || '') + ' ' + p.steamid).toLowerCase() %>">
+            <td class="pos"><%= p.pos %></td>
+            <td><a class="player-cell player-link" href="/perfil/<%= p.steamid64 %>"><% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %><span class="names"><div><span class="<%= p.fx ? 'fx-name ' + p.fx : '' %>"><%= p.name %></span><% if (p.staff) { %><span class="staff-pill<%= p.staff === 'Fundador' ? ' founder' : '' %>"><svg aria-hidden="true"><use href="#i-crosshair"/></svg><%= p.staff === 'Fundador' ? 'FUNDADOR' : 'STAFF' %></span><% } %></div></span></a></td>
+            <td class="num"><%= fmtNumber(p.kills) %></td>
+            <td class="share-col"><span class="sharebar"><i style="width:<%= Math.max(2, Math.round(p.bar)) %>%"></i></span><span class="sharepct"><%= p.share.toFixed(1) %>%</span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="empty" data-list-empty hidden>Ningún jugador coincide con la búsqueda.</p>
+  <% } %>
+</section>
+<%- include('partials/footer') %>
