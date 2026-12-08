@@ -55,6 +55,19 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false,
 }));
 app.use(compression());
+// SEO: cuando BASE_URL es el dominio propio, la dirección de Render (*.onrender.com) redirige
+// con 301 al dominio, así Google indexa una sola versión. Webhooks y /health siguen en ambas.
+const canonicalHost = (() => { try { return new URL(config.baseUrl).host; } catch { return ''; } })();
+if (canonicalHost && !canonicalHost.endsWith('.onrender.com') && !canonicalHost.startsWith('localhost')) {
+  app.use((req, res, next) => {
+    const host = String(req.headers.host || '');
+    if (host.endsWith('.onrender.com') && (req.method === 'GET' || req.method === 'HEAD')
+      && req.path !== '/health' && !req.path.startsWith('/webhooks')) {
+      return res.redirect(301, `${config.baseUrl}${req.originalUrl}`);
+    }
+    next();
+  });
+}
 // Límite general por IP: frena abusos/scrapers sin molestar a un visitante normal
 app.use(rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false, skip: (req) => req.path === '/health' || req.path.startsWith('/webhooks') }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: config.isProd ? '7d' : 0 }));

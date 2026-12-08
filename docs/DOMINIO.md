@@ -48,6 +48,17 @@ usar Cloudflare **solo como DNS** (no se aloja nada ahí):
 Con la nube gris `TRUST_PROXY` queda en `1`. (Si algún día se activa el proxy de Cloudflare —nube
 naranja—, cambiarlo a `2` y dejar apagado "Bot Fight Mode".)
 
+### Estado actual (nukenation.com.ar)
+
+| Dónde | Qué quedó |
+|---|---|
+| NIC.ar | dominio registrado; delegar a `annalise.ns.cloudflare.com` y `corey.ns.cloudflare.com` |
+| Cloudflare | zona `nukenation.com.ar` (Free), `A @ 216.24.57.1` y `CNAME www nukenation-web.onrender.com`, ambos en nube gris |
+| Render | Custom Domains: `nukenation.com.ar` (principal) y `www.nukenation.com.ar` (redirige al principal) |
+
+Cuando `BASE_URL` apunta al dominio propio, cualquier visita a `*.onrender.com` redirige con 301 al
+dominio (salvo `/health` y `/webhooks`), así los buscadores indexan una sola dirección.
+
 ## 3. Comprobar
 
 - `https://tu-direccion/health` responde `{"ok":true,"bot":{"online":true,...}}` cuando el bot está conectado.
