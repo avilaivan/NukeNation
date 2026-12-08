@@ -853,3 +853,5 @@ td.share-col { display: flex; align-items: center; gap: 10px; }
   .dogtag.t1, .dogtag.t1 .dt-avatar, .wbar i, .sharebar i { animation: none; }
   .dogtag.t1 { transform: translateY(-10px); }
 }
+/* Unidad junto a una cifra en Brunson (la fuente solo tiene mayúsculas) */
+.stat b .unit { font: 600 .95rem var(--font-body); letter-spacing: 0; color: var(--muted); margin-left: 6px; text-transform: none; }
