@@ -863,3 +863,12 @@ img.flag, .player-cell img.flag, .wtop img.flag, .staff-card img.flag {
   box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 1px 3px rgba(0,0,0,.55); background: none; }
 img.flag-lg { width: .72em; margin-left: .3em; vertical-align: .04em; border-radius: 4px; }
 .wtop img.flag { width: 1.15em; box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
+
+/* Panel: ventas por transferencia */
+.transfer-form { margin-bottom: 16px; }
+.tf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
+.tf-check { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; color: var(--dim); font-size: .9rem; }
+@media (max-width: 900px) { .tf-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .tf-grid { grid-template-columns: 1fr; } }
+.tf-grid .form-row { min-width: 0; }
+.tf-grid input[type="file"] { width: 100%; min-width: 0; font-size: .82rem; padding-top: .55em; padding-bottom: .55em; }

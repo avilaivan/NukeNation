@@ -26,6 +26,7 @@ int g_iClientItem[MAXPLAYERS + 1];
 bool g_bHide;
 bool g_bCookiesReady[MAXPLAYERS + 1];
 bool g_bAuraEnabled[MAXPLAYERS + 1];
+bool g_bSavedAuraEnabled[MAXPLAYERS + 1];   // lo guardado (no se pierde si el VIP carga después)
 int g_iKillsThisRound[MAXPLAYERS + 1];
 bool g_bAuraActiveByKills[MAXPLAYERS + 1];
 
@@ -146,6 +147,7 @@ void ResetClientVars(int client) {
     g_iClientItem[client] = -1;
     g_bCookiesReady[client] = false;
     g_bAuraEnabled[client] = false;
+    g_bSavedAuraEnabled[client] = false;
     g_iKillsThisRound[client] = 0;
     g_bAuraActiveByKills[client] = false;
 }
@@ -179,6 +181,8 @@ void AplicarEstadoVIP(int client) {
         RemoveAura(client);
         return;
     }
+
+    g_bAuraEnabled[client] = g_bSavedAuraEnabled[client];
 
     if (g_sClientColor[client][0] != '\0' && g_hColorsMenu.ItemCount > 1) {
         g_iClientItem[client] = UTIL_GetItemIndex(g_sClientColor[client]);
@@ -228,7 +232,8 @@ public void NNP_OnClientLoaded(int client) {
 
     char sEnabled[8];
     NNP_Get(client, g_hCookieEnabled, sEnabled, sizeof(sEnabled));
-    g_bAuraEnabled[client] = (sEnabled[0] != '\0' && StringToInt(sEnabled) == 1);
+    g_bSavedAuraEnabled[client] = (sEnabled[0] != '\0' && StringToInt(sEnabled) == 1);
+    g_bAuraEnabled[client] = g_bSavedAuraEnabled[client];
 
     g_bCookiesReady[client] = true;
     AplicarEstadoVIP(client);
@@ -248,7 +253,6 @@ void AssignDefaultColor(int client) {
         g_hColorsMenu.GetItem(1, sColor, sizeof(sColor), _, sColorName, sizeof(sColorName));
         if (LoadClientColor(client, sColor)) {
             strcopy(g_sClientColor[client], sizeof(g_sClientColor[]), sColor);
-            NNP_Set(client, g_hCookie, sColor);
         }
     }
 }
@@ -289,6 +293,7 @@ public int Handler_ColorsMenu(Menu menu, MenuAction action, int client, int item
             menu.GetItem(item, sInfo, sizeof(sInfo));
             if (StrEqual(sInfo, "toggle_aura")) {
                 g_bAuraEnabled[client] = !g_bAuraEnabled[client];
+                g_bSavedAuraEnabled[client] = g_bAuraEnabled[client];
                 NNP_Set(client, g_hCookieEnabled, g_bAuraEnabled[client] ? "1" : "0");
                 PrintToChat(client, "\x03Efecto de aura %s (se aplicará al spawnear o al lograr kills)", g_bAuraEnabled[client] ? "activado" : "desactivado");
                 RemoveAura(client);
@@ -371,7 +376,7 @@ stock int UTIL_GetItemIndex(const char[] sItemInfo) {
     int iSize = g_hColorsMenu.ItemCount;
     for (int i = 0; i < iSize; i++) {
         g_hColorsMenu.GetItem(i, sColor, sizeof(sColor));
-        if (strcmp(sColor, sItemInfo) == 0) {
+        if (StrEqual(sColor, sItemInfo, false)) {
             return i;
         }
     }

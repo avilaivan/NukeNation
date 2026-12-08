@@ -240,7 +240,6 @@ void AssignDefaultDecal(int client) {
         if (sDecal[0] != '\0' && LoadClientDecal(client, sDecal)) {
             g_iClientItem[client] = 1;
             strcopy(g_sSavedDecal[client], sizeof(g_sSavedDecal[]), sDecal);
-            NNP_Set(client, g_hCookie, sDecal);
         }
     }
 }

@@ -1,7 +1,7 @@
 <%- include('partials/head') %>
 <section class="page-head wrap">
   <h1>Panel de administración</h1>
-  <p>Pagos, altas manuales de VIP y noticias. Todo cambio queda registrado.</p>
+  <p>Ventas, transferencias, VIP y noticias. Todo cambio queda registrado.</p>
 </section>
 <section class="wrap">
   <div class="kpis">
@@ -10,8 +10,10 @@
     <div class="kpi bevel-sm"><b><%= fmtMoney(stats.ars || 0, 'ARS') %></b><span>Recaudado en pesos</span></div>
     <div class="kpi bevel-sm"><b><%= fmtMoney(stats.usd || 0, 'USD') %></b><span>Recaudado en dólares</span></div>
   </div>
+  <p class="small muted" style="margin:-12px 0 24px">Incluye Mercado Pago, PayPal y <%= fmtNumber(stats.transfers) %> <%= stats.transfers === 1 ? 'transferencia' : 'transferencias' %> (<%= fmtMoney(stats.transfersArs, 'ARS') %><% if (stats.transfersUsd) { %> + <%= fmtMoney(stats.transfersUsd, 'USD') %><% } %>).</p>
 
   <div class="admin-grid">
+    <% if (isFounder) { %>
     <form class="panel bevel" method="post" action="/admin/vip">
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <h3>Dar o quitar VIP</h3>
@@ -24,6 +26,12 @@
       </div>
       <button class="btn" type="submit">Aplicar</button>
     </form>
+    <% } else { %>
+    <div class="panel bevel">
+      <h3>Dar o quitar VIP</h3>
+      <p class="muted">Solo el fundador puede dar o quitar VIP. Si alguien pagó por transferencia, registralo abajo con el comprobante y avisale al fundador.</p>
+    </div>
+    <% } %>
 
     <form class="panel bevel" method="post" action="/admin/noticias">
       <input type="hidden" name="_csrf" value="<%= csrf %>">
@@ -36,7 +44,43 @@
     </form>
   </div>
 
-  <h2 style="font-size:1.4rem">Últimas compras</h2>
+  <h2 style="font-size:1.4rem" id="transferencias">Ventas por transferencia</h2>
+  <form class="panel bevel transfer-form" method="post" action="/admin/transferencias" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="tf-grid">
+      <div class="form-row"><label for="tf-t">Jugador (SteamID o link)</label><input class="input" id="tf-t" name="target" placeholder="Opcional"></div>
+      <div class="form-row"><label for="tf-b">Titular de la transferencia</label><input class="input" id="tf-b" name="buyer" maxlength="80"></div>
+      <div class="form-row"><label for="tf-a">Monto</label><input class="input" id="tf-a" name="amount" inputmode="decimal" placeholder="15000" required></div>
+      <div class="form-row"><label for="tf-c">Moneda</label><select id="tf-c" name="currency"><option value="ARS">Pesos (ARS)</option><option value="USD">Dólares (USD)</option></select></div>
+      <div class="form-row"><label for="tf-d">Fecha del pago</label><input class="input" id="tf-d" name="paid_on" type="date" value="<%= today %>" max="<%= today %>" required></div>
+      <div class="form-row"><label for="tf-g">Qué compró</label><select id="tf-g" name="group"><option value="">Sin VIP / otro</option><option>Mítico</option><option>Elite</option></select></div>
+      <div class="form-row"><label for="tf-days">Días</label><input class="input" id="tf-days" name="days" type="number" value="31" min="1" max="3650"></div>
+      <div class="form-row"><label for="tf-r">Comprobante (imagen o PDF, máx. 5 MB)</label><input class="input" id="tf-r" name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+    </div>
+    <div class="form-row"><label for="tf-n">Nota</label><input class="input" id="tf-n" name="note" maxlength="500" placeholder="Banco, alias, número de operación…"></div>
+    <% if (isFounder) { %><label class="tf-check"><input type="checkbox" name="grant" value="1"> Darle también el VIP ahora (necesita jugador y grupo)</label><% } %>
+    <button class="btn" type="submit">Registrar transferencia</button>
+  </form>
+
+  <div class="table-wrap" style="margin-bottom:28px"><table>
+    <thead><tr><th>Fecha</th><th>Jugador / quién pagó</th><th class="num">Monto</th><th>Compró</th><th>Comprobante</th><th>Nota</th><% if (isFounder) { %><th></th><% } %></tr></thead>
+    <tbody>
+      <% transfers.forEach((t) => { %>
+        <tr>
+          <td><%= new Date(t.paid_on).toLocaleDateString('es-AR', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' }) %></td>
+          <td><% if (t.steamid64) { %><a class="player-link" href="/perfil/<%= t.steamid64 %>"><%= t.persona_name || t.steamid64 %></a><% } %><% if (t.buyer) { %><div class="small muted"><%= t.buyer %></div><% } %></td>
+          <td class="num"><%= fmtMoney(t.amount, t.currency) %></td>
+          <td><%= t.vip_group ? t.vip_group + ' · ' + t.days + ' días' : '—' %><% if (t.vip_granted) { %> <span class="badge badge-approved">VIP dado</span><% } %></td>
+          <td><% if (t.receipt_mime) { %><a href="/admin/transferencias/<%= t.id %>/comprobante" target="_blank" rel="noopener"><%= t.receipt_mime === 'application/pdf' ? 'Ver PDF' : 'Ver imagen' %></a><% } else { %><span class="muted">Sin comprobante</span><% } %></td>
+          <td class="small muted" style="white-space:normal;max-width:280px"><%= t.note %></td>
+          <% if (isFounder) { %><td><form method="post" action="/admin/transferencias/<%= t.id %>/borrar" data-confirm="¿Borrar esta transferencia? Se resta de los totales."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-ghost" type="submit">Borrar</button></form></td><% } %>
+        </tr>
+      <% }) %>
+      <% if (!transfers.length) { %><tr><td colspan="<%= isFounder ? 7 : 6 %>" class="muted">Todavía no hay transferencias registradas.</td></tr><% } %>
+    </tbody>
+  </table></div>
+
+  <h2 style="font-size:1.4rem">Últimas compras (Mercado Pago / PayPal)</h2>
   <div class="table-wrap" style="margin-bottom:28px"><table>
     <thead><tr><th>Fecha</th><th>Jugador</th><th>Código</th><th>Medio</th><th class="num">Monto</th><th>Estado</th><th>Detalle</th></tr></thead>
     <tbody>

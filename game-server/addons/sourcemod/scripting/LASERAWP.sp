@@ -328,7 +328,6 @@ void AssignDefaultColor(int client) {
             g_iClientItem[client] = 1;
             FormatEx(g_sSavedColor[client], sizeof(g_sSavedColor[]), "%d %d %d %d",
                 g_iClientColor[client][0], g_iClientColor[client][1], g_iClientColor[client][2], g_iClientColor[client][3]);
-            NNP_Set(client, g_hCookie, g_sSavedColor[client]);
         }
     }
 }

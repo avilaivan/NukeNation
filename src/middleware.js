@@ -7,6 +7,8 @@ function csrf(req, res, next) {
   // Así las visitas anónimas, buscadores y el ping de KEEP_AWAKE no crean filas en web_sessions.
   if (!req.session.csrf && req.session.user) req.session.csrf = crypto.randomBytes(24).toString('hex');
   res.locals.csrf = req.session.csrf || '';
+  // Formularios con archivo (multipart): el body todavía no está leído; la ruta lo valida con checkCsrf
+  if (req.method === 'POST' && req.is('multipart/form-data')) return next();
   if (req.method === 'POST') {
     const sent = req.body?._csrf || req.get('x-csrf-token');
     const a = Buffer.from(String(sent || ''));
@@ -18,9 +20,23 @@ function csrf(req, res, next) {
   next();
 }
 
+function checkCsrf(req, sent) {
+  const a = Buffer.from(String(sent || ''));
+  const b = Buffer.from(String(req.session.csrf || ''));
+  return b.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function requireFounder(req, res, next) {
+  if (!req.session.user || !users.isFounder(req.session.user.steamid64)) {
+    return res.status(403).render('error', { title: 'Sin permiso', message: 'Solo el fundador puede hacer esto.' });
+  }
+  next();
+}
+
 function locals(req, res, next) {
   res.locals.user = req.session.user || null;
   res.locals.isAdmin = !!(req.session.user && users.isWebAdmin(req.session.user.steamid64));
+  res.locals.isFounder = !!(req.session.user && users.isFounder(req.session.user.steamid64));
   res.locals.isStaff = !!(req.session.user && users.isStaff(req.session.user.steamid64));
   res.locals.path = req.path;
   res.locals.flash = req.session.flash || null;
@@ -50,4 +66,4 @@ function requireAdmin(req, res, next) {
 
 const asyncH = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-module.exports = { csrf, locals, flash, requireLogin, requireAdmin, asyncH };
+module.exports = { csrf, checkCsrf, locals, flash, requireLogin, requireAdmin, requireFounder, asyncH };

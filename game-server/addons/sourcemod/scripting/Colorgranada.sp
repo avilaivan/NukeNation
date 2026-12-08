@@ -20,6 +20,7 @@ char g_sClientColor[MAXPLAYERS + 1][64];
 int g_iClientItem[MAXPLAYERS + 1];
 bool g_bCookiesReady[MAXPLAYERS + 1];
 bool g_bTrailsEnabled[MAXPLAYERS + 1];
+bool g_bSavedTrailsEnabled[MAXPLAYERS + 1];   // lo guardado (no se pierde si el VIP carga después)
 
 int g_iBeamSprite;
 float g_fLife;
@@ -128,6 +129,7 @@ void ResetClientVars(int client) {
     g_iClientItem[client] = -1;
     g_bCookiesReady[client] = false;
     g_bTrailsEnabled[client] = false;
+    g_bSavedTrailsEnabled[client] = false;
 }
 
 bool IsAllowedVIP(int client) {
@@ -158,6 +160,8 @@ void AplicarEstadoVIP(int client) {
         g_bTrailsEnabled[client] = false;
         return;
     }
+
+    g_bTrailsEnabled[client] = g_bSavedTrailsEnabled[client];
 
     if (g_sClientColor[client][0] != '\0' && g_hColorsMenu.ItemCount > 1) {
         g_iClientItem[client] = UTIL_GetItemIndex(g_sClientColor[client]);
@@ -198,7 +202,8 @@ public void NNP_OnClientLoaded(int client) {
 
     char sEnabled[8];
     NNP_Get(client, g_hCookieEnabled, sEnabled, sizeof(sEnabled));
-    g_bTrailsEnabled[client] = (sEnabled[0] != '\0' && StringToInt(sEnabled) == 1);
+    g_bSavedTrailsEnabled[client] = (sEnabled[0] != '\0' && StringToInt(sEnabled) == 1);
+    g_bTrailsEnabled[client] = g_bSavedTrailsEnabled[client];
 
     NNP_Get(client, g_hCookie, g_sClientColor[client], sizeof(g_sClientColor[]));
 
@@ -220,7 +225,6 @@ void AssignDefaultColor(int client) {
         if (sInfo[0] != '\0') {
             strcopy(g_sClientColor[client], sizeof(g_sClientColor[]), sInfo);
             UTIL_LoadColor(client, sInfo);
-            NNP_Set(client, g_hCookie, sInfo);
         }
     }
 }
@@ -262,6 +266,7 @@ public int Handler_ColorsMenu(Menu hMenu, MenuAction action, int iClient, int It
 
             if (StrEqual(sInfo, "toggle_trails")) {
                 g_bTrailsEnabled[iClient] = !g_bTrailsEnabled[iClient];
+                g_bSavedTrailsEnabled[iClient] = g_bTrailsEnabled[iClient];
                 NNP_Set(iClient, g_hCookieEnabled, g_bTrailsEnabled[iClient] ? "1" : "0");
                 PrintToChat(iClient, "\x03Estelas de granada %s", g_bTrailsEnabled[iClient] ? "activadas" : "desactivadas");
                 g_hColorsMenu.DisplayAt(iClient, GetMenuSelectionPosition(), MENU_TIME_FOREVER);
@@ -316,7 +321,7 @@ int UTIL_GetItemIndex(const char[] sInfo) {
     int iSize = g_hColorsMenu.ItemCount;
     for (int i = 0; i < iSize; i++) {
         g_hColorsMenu.GetItem(i, sItemInfo, sizeof(sItemInfo));
-        if (strcmp(sInfo, sItemInfo) == 0) {
+        if (StrEqual(sInfo, sItemInfo, false)) {
             return i;
         }
     }

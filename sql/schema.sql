@@ -158,3 +158,25 @@ CREATE TABLE IF NOT EXISTS nn_vip_prefs (
   PRIMARY KEY (steamid, name),
   KEY idx_updated (updated)
 ) DEFAULT CHARSET=utf8mb4;
+
+-- Ventas por transferencia cargadas a mano desde /admin, con el comprobante adjunto.
+-- El archivo va en la base (Render borra el disco en cada deploy). Máximo 5 MB.
+CREATE TABLE IF NOT EXISTS `web_transfers` (
+  `id`            INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  `steamid64`     VARCHAR(20)   NULL,
+  `buyer`         VARCHAR(80)   NOT NULL DEFAULT '',
+  `amount`        DECIMAL(10,2) NOT NULL,
+  `currency`      CHAR(3)       NOT NULL DEFAULT 'ARS',
+  `vip_group`     VARCHAR(32)   NULL,
+  `days`          INT UNSIGNED  NULL,
+  `paid_on`       DATE          NOT NULL,
+  `note`          VARCHAR(500)  NOT NULL DEFAULT '',
+  `receipt`       MEDIUMBLOB    NULL,
+  `receipt_mime`  VARCHAR(40)   NULL,
+  `receipt_name`  VARCHAR(120)  NULL,
+  `vip_granted`   TINYINT(1)    NOT NULL DEFAULT 0,
+  `created_by`    VARCHAR(20)   NOT NULL,
+  `created_at`    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_paid` (`paid_on`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

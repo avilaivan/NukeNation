@@ -25,6 +25,7 @@ int g_iClientItem[MAXPLAYERS + 1];
 bool g_bHide;
 bool g_bCookiesReady[MAXPLAYERS + 1];
 bool g_bNeonEnabled[MAXPLAYERS + 1];
+bool g_bSavedNeonEnabled[MAXPLAYERS + 1];   // lo guardado (no se pierde si el VIP carga después)
 
 KeyValues g_hKeyValues = null;
 Menu g_hColorsMenu = null;
@@ -114,6 +115,7 @@ void ResetClientVars(int client) {
     g_iClientItem[client] = -1;
     g_bCookiesReady[client] = false;
     g_bNeonEnabled[client] = false;
+    g_bSavedNeonEnabled[client] = false;
     g_sClientColor[client][0] = '\0';
     for (int i = 0; i < 4; i++) {
         g_iClientColor[client][i] = 0;
@@ -149,6 +151,8 @@ void AplicarEstadoVIP(int client) {
         RemoveNeon(client);
         return;
     }
+
+    g_bNeonEnabled[client] = g_bSavedNeonEnabled[client];
 
     if (g_sClientColor[client][0] != '\0' && g_hColorsMenu.ItemCount > 1) {
         g_iClientItem[client] = UTIL_GetItemIndex(g_sClientColor[client]);
@@ -195,7 +199,8 @@ public void NNP_OnClientLoaded(int client) {
 
     char sEnabled[8];
     NNP_Get(client, g_hCookieEnabled, sEnabled, sizeof(sEnabled));
-    g_bNeonEnabled[client] = (sEnabled[0] != '\0' && StringToInt(sEnabled) == 1);
+    g_bSavedNeonEnabled[client] = (sEnabled[0] != '\0' && StringToInt(sEnabled) == 1);
+    g_bNeonEnabled[client] = g_bSavedNeonEnabled[client];
 
     g_bCookiesReady[client] = true;
     AplicarEstadoVIP(client);
@@ -215,7 +220,6 @@ void AssignDefaultColor(int client) {
         g_hColorsMenu.GetItem(1, sColor, sizeof(sColor), _, sColorName, sizeof(sColorName));
         if (LoadClientColor(client, sColor)) {
             strcopy(g_sClientColor[client], sizeof(g_sClientColor[]), sColor);
-            NNP_Set(client, g_hCookie, sColor);
         }
     }
 }
@@ -256,6 +260,7 @@ public int Handler_ColorsMenu(Menu menu, MenuAction action, int client, int item
             menu.GetItem(item, sInfo, sizeof(sInfo));
             if (StrEqual(sInfo, "toggle_neon")) {
                 g_bNeonEnabled[client] = !g_bNeonEnabled[client];
+                g_bSavedNeonEnabled[client] = g_bNeonEnabled[client];
                 NNP_Set(client, g_hCookieEnabled, g_bNeonEnabled[client] ? "1" : "0");
                 PrintToChat(client, "\x03Efecto de neón %s", g_bNeonEnabled[client] ? "activado" : "desactivado");
 
@@ -337,7 +342,7 @@ stock int UTIL_GetItemIndex(const char[] sItemInfo) {
     int iSize = g_hColorsMenu.ItemCount;
     for (int i = 0; i < iSize; i++) {
         g_hColorsMenu.GetItem(i, sColor, sizeof(sColor));
-        if (strcmp(sColor, sItemInfo) == 0) {
+        if (StrEqual(sColor, sItemInfo, false)) {
             return i;
         }
     }

@@ -267,7 +267,6 @@ void AssignDefaultTexture(int client) {
             g_iClientItem[client] = 1;
             strcopy(g_sSavedMaterial[client], sizeof(g_sSavedMaterial[]), sInfo);
             strcopy(g_sClientMaterial[client], sizeof(g_sClientMaterial[]), sInfo);
-            NNP_Set(client, g_hCookie, sInfo);
         }
     }
 }

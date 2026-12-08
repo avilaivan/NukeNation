@@ -465,3 +465,9 @@
   const cur = document.querySelector('.wchips [aria-current="page"]');
   if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
 })();
+
+// Formularios que piden confirmación antes de enviarse (data-confirm="mensaje")
+document.addEventListener('submit', (e) => {
+  const msg = e.target instanceof HTMLFormElement && e.target.dataset.confirm;
+  if (msg && !window.confirm(msg)) e.preventDefault();
+});

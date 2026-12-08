@@ -229,7 +229,6 @@ void AssignDefaultGrenadeModel(int client) {
         if (sModel[0] != '\0' && LoadClientGrenadeModel(client, sModel)) {
             g_iClientItem[client] = 1;
             strcopy(g_sSavedModel[client], sizeof(g_sSavedModel[]), sModel);
-            NNP_Set(client, g_hCookie, sModel);
         }
     }
 }

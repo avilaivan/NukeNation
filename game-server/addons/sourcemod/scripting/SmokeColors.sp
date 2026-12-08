@@ -193,7 +193,6 @@ void AssignDefaultColor(int client) {
         if (sInfo[0] != '\0') {
             g_iClientItem[client] = 1;
             strcopy(g_sSavedColor[client], sizeof(g_sSavedColor[]), sInfo);
-            NNP_Set(client, g_hCookie, sInfo);
         }
     }
 }

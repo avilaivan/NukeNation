@@ -43,8 +43,13 @@ async function totalUsers() {
   return Number(r?.n || 0);
 }
 
+// Solo el fundador puede dar o quitar VIP desde la web
+function isFounder(steamid64) {
+  return adminEntry(steamid64)?.role === 'Fundador';
+}
+
 function isStaff(steamid64) {
   return !!adminEntry(steamid64);
 }
 
-module.exports = { upsertFromSteam, getUser, userIndex, totalUsers, adminEntry, isWebAdmin, isStaff, ADMINS };
+module.exports = { upsertFromSteam, getUser, userIndex, totalUsers, adminEntry, isWebAdmin, isFounder, isStaff, ADMINS };

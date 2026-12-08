@@ -252,7 +252,6 @@ void AssignDefaultColor(int client) {
             g_iClientItem[client] = 1;
             strcopy(g_sSavedColor[client], sizeof(g_sSavedColor[]), sInfo);
             UTIL_LoadColor(client, sInfo);
-            NNP_Set(client, g_hCookie, sInfo);
         }
     }
 }
