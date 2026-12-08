@@ -27,6 +27,10 @@ function discordMarkdown(text, msg = {}) {
   s = s.replace(/^### (.+)$/gm, '<h4>$1</h4>').replace(/^## (.+)$/gm, '<h3>$1</h3>').replace(/^# (.+)$/gm, '<h3>$1</h3>');
   s = s.replace(/\*\*(.+?)\*\*/gs, '<strong>$1</strong>').replace(/__(.+?)__/gs, '<u>$1</u>');
   s = s.replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>').replace(/~~(.+?)~~/g, '<s>$1</s>');
+  // Marcas de tiempo de Discord <t:1700000000:R> -> fecha en hora argentina
+  s = s.replace(/&lt;t:(\d{1,12})(?::\w)?&gt;/g, (_, t) => new Date(Number(t) * 1000)
+    .toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short' }));
+  s = s.replace(/```(?:[a-z0-9+-]*\n)?([\s\S]*?)```/gi, (_, c) => `<code>${c.trim()}</code>`);
   s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
   s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>');
   s = s.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener nofollow">$2</a>');
@@ -34,7 +38,7 @@ function discordMarkdown(text, msg = {}) {
 }
 
 function firstLineTitle(content) {
-  const line = String(content || '').split('\n').map((l) => l.replace(/[#*_~`>]/g, '').replace(/<a?:\w+:\d+>/g, '').trim()).find(Boolean);
+  const line = String(content || '').split('\n').map((l) => l.replace(/[#*_~`>]/g, '').replace(/<a?:\w+:\d+>/g, '').replace(/@(everyone|here)|<@[!&]?\d+>/g, '').trim()).find(Boolean);
   return line ? line.slice(0, 120) : 'Anuncio';
 }
 
@@ -52,7 +56,7 @@ async function fetchDiscordNews() {
   if (!botToken || !newsChannelIds.length) return [];
   const lists = await Promise.all(newsChannelIds.map((id) => channelMessages(id, 15).catch((e) => { console.warn('[discord]', e.message); return []; })));
   return lists.flat()
-    .filter((m) => m.type === 0 || m.type === 19)
+    .filter((m) => [0, 19, 20, 23].includes(m.type))
     .filter((m) => m.content || m.embeds?.length || m.attachments?.length)
     .map((m) => {
       const embed = m.embeds?.[0];
@@ -107,6 +111,9 @@ function parseRules(text) {
       // "Título: descripción" o "Título - descripción" en la misma línea
       const sp = /^(.{3,90}?)(?:\s[-–—]\s|:\s)(.{20,})$/.exec(title);
       if (sp) { title = sp[1].trim(); body = sp[2].trim(); }
+      // "Título. Descripción..." en la misma línea: se corta en el primer punto
+      const dot = !sp && title.length > 60 && /^(.{3,90}?)\.\s+(.{10,})$/.exec(title);
+      if (dot) { title = dot[1].trim(); body = dot[2].trim(); }
       if (cur && tail.length) cur.lines.push('', ...tail); // párrafo extra de la regla anterior
       tail.length = 0;
       cur = { title, lines: body ? [body] : [], blankAfter: false };
@@ -208,7 +215,7 @@ async function getChannelPosts(channelId, limit = 20) {
   let data = c?.data || [];
   try {
     const msgs = (await channelMessages(channelId, limit)).reverse();
-    data = msgs.filter((m) => m.type === 0 || m.type === 19).filter((m) => m.content || m.embeds?.length || m.attachments?.length).map(toPost);
+    data = msgs.filter((m) => [0, 19, 20, 23].includes(m.type)).filter((m) => m.content || m.embeds?.length || m.attachments?.length).map(toPost);
   } catch (e) { console.warn('[discord] canal', channelId, e.message); }
   postsCache.set(channelId, { at: Date.now(), data });
   return data;

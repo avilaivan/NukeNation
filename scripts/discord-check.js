@@ -32,7 +32,7 @@ async function get(path) {
     for (const id of ids) {
       try {
         const msgs = await get(`/channels/${id}/messages?limit=5`);
-        const conTexto = msgs.filter((m) => m.content).length;
+        const conTexto = msgs.filter((m) => m.content || m.embeds?.length).length;
         console.log(`OK  ${label} ${id}: ${msgs.length} mensajes leídos${msgs.length && !conTexto ? ' — llegan SIN texto: activá "Message Content Intent" en el portal' : ''}`);
       } catch (e) { console.log(`ERR ${label} ${id}: ${e.message.split(':')[0]} (¿el bot puede ver el canal?)`); }
     }
