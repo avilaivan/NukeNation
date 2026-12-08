@@ -1,5 +1,5 @@
 // Catalogo de modulos VIP editables desde la web.
-// Cada modulo guarda su estado en cookies de SourceMod clientprefs (tablas sm_cookies / sm_cookie_cache).
+// Cada modulo guarda su estado en la tabla nn_vip_prefs (compartida con el plugin nn_vip_estados del servidor).
 //
 // mode:
 //   'name'  -> la cookie guarda el NOMBRE de la seccion del .ini (ej: "Rojo")

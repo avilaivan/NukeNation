@@ -148,3 +148,13 @@ CREATE TABLE IF NOT EXISTS `nn_topweapon_aces` (
   PRIMARY KEY (`steamid`),
   INDEX `idx_aces` (`aces` DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Estados de los módulos VIP compartidos con el juego (plugin nn_vip_estados.smx)
+CREATE TABLE IF NOT EXISTS nn_vip_prefs (
+  steamid VARCHAR(32) NOT NULL,
+  name VARCHAR(40) NOT NULL,
+  value VARCHAR(128) NOT NULL DEFAULT '',
+  updated INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (steamid, name),
+  KEY idx_updated (updated)
+) DEFAULT CHARSET=utf8mb4;

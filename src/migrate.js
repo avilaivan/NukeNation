@@ -19,6 +19,14 @@ async function migrate() {
   await ensureColumn('web_orders', 'steam2', "VARCHAR(32) NOT NULL DEFAULT '' AFTER `account_id`");
   await pool.query("UPDATE web_users SET steam2 = CONCAT('STEAM_0:', account_id % 2, ':', account_id DIV 2) WHERE steam2 = ''");
   await pool.query("UPDATE web_orders SET steam2 = CONCAT('STEAM_0:', account_id % 2, ':', account_id DIV 2) WHERE steam2 = ''");
+  // Lo que la web había guardado antes en clientprefs (sm_cookie_cache) pasa a la tabla nueva, sin pisar nada
+  try {
+    await pool.query(`INSERT IGNORE INTO nn_vip_prefs (steamid, name, value, updated)
+      SELECT cc.player, LEFT(c.name, 40), LEFT(IFNULL(cc.value, ''), 128), cc.timestamp
+      FROM sm_cookie_cache cc JOIN sm_cookies c ON c.id = cc.cookie_id`);
+  } catch (e) {
+    if (e.code !== 'ER_NO_SUCH_TABLE') console.warn('[db] copia de sm_cookie_cache:', e.message);
+  }
   return statements.length;
 }
 

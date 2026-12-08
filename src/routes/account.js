@@ -1,4 +1,4 @@
-// "Mi VIP": estado, historial y edicion de modulos (cookies de clientprefs)
+// "Mi VIP": estado, historial y edicion de modulos (tabla nn_vip_prefs, compartida con el juego)
 const express = require('express');
 const { asyncH, flash, requireLogin } = require('../middleware');
 const vip = require('../services/vip');
@@ -89,7 +89,7 @@ router.post('/modulo/:key', asyncH(async (req, res) => {
   }
   await clientprefs.setCookies(req.session.user.steamid64, values, m.key === 'smoke' ? clientprefs.ACCESS.public : clientprefs.ACCESS.protected);
   await audit.log(req.session.user.steamid64, 'module_update', { module: m.key, values });
-  flash(req, 'success', `${m.title} guardado. Reconectate al servidor para ver el cambio.`);
+  flash(req, 'success', `${m.title} guardado. En el servidor se aplica en unos segundos (si estás jugando, se ve desde la próxima ronda).`);
   res.redirect(`/mi-vip#mod-${m.key}`);
 }));
 
@@ -107,7 +107,7 @@ router.post('/ccc', asyncH(async (req, res) => {
   };
   await clientprefs.setCookies(req.session.user.steamid64, values, clientprefs.ACCESS.private);
   await audit.log(req.session.user.steamid64, 'ccc_update', values);
-  flash(req, 'success', 'Colores de chat guardados. Reconectate al servidor para aplicarlos.');
+  flash(req, 'success', 'Colores de chat guardados. En el servidor se aplican en unos segundos.');
   res.redirect('/mi-vip#mod-ccc');
 }));
 

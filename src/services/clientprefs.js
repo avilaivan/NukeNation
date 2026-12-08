@@ -1,41 +1,30 @@
-// Lectura/escritura de cookies de SourceMod clientprefs (sm_cookies + sm_cookie_cache)
-// IMPORTANTE: el servidor debe tener "clientprefs" apuntando a esta MySQL en databases.cfg.
-// clientprefs carga las cookies al conectar el jugador => los cambios aplican al reconectar.
+// Estados de los módulos VIP compartidos con el juego (tabla nn_vip_prefs).
+// En el servidor, el plugin nn_vip_estados.smx lee y escribe esta misma tabla en segundo plano:
+//  - lo que se cambia acá llega al juego en ~15 s (sin reconectar);
+//  - lo que el jugador cambia con los comandos del juego aparece acá al recargar.
+// Cada fila es (steamid, nombre de la cookie del módulo, valor). Los nombres son los mismos
+// que usaban las cookies de clientprefs (VIP_Laser_Color, VIP_Neon_Enabled, ...).
 const db = require('../db');
 const config = require('../config');
 const steam = require('./steam');
 
+// Se conserva por compatibilidad con las rutas (ya no se usa: la tabla no tiene permisos por cookie)
 const ACCESS = { public: 0, protected: 1, private: 2 };
-const cookieIdCache = new Map();
+const TABLE = 'nn_vip_prefs';
 
 function playerKey(steamid64) {
   return steam.toSteam2(steamid64, config.clientprefsSteamPrefix);
 }
 
-async function cookieId(name, { create = false, access = ACCESS.protected } = {}) {
-  if (cookieIdCache.has(name)) return cookieIdCache.get(name);
-  let row = await db.one('SELECT id FROM sm_cookies WHERE name = ?', [name]);
-  if (!row && create) {
-    await db.query('INSERT IGNORE INTO sm_cookies (name, description, access) VALUES (?, ?, ?)', [name, `${name} (web)`, access]);
-    row = await db.one('SELECT id FROM sm_cookies WHERE name = ?', [name]);
-  }
-  if (row) cookieIdCache.set(name, row.id);
-  return row ? row.id : null;
-}
-
 async function getCookies(steamid64, names) {
   const out = {};
   if (!names.length) return out;
-  // Buscar con STEAM_0 y STEAM_1 por compatibilidad entre versiones de SourceMod
+  // STEAM_0 y STEAM_1 por compatibilidad entre versiones de SourceMod
   const keys = [steam.toSteam2(steamid64, 'STEAM_0'), steam.toSteam2(steamid64, 'STEAM_1')];
   try {
-    const rows = await db.query(
-      `SELECT c.name, cc.value, cc.player FROM sm_cookie_cache cc JOIN sm_cookies c ON c.id = cc.cookie_id
-       WHERE cc.player IN (?, ?) AND c.name IN (?)`,
-      [...keys, names],
-    );
+    const rows = await db.query(`SELECT steamid, name, value FROM ${TABLE} WHERE steamid IN (?, ?) AND name IN (?)`, [...keys, names]);
     for (const r of rows) {
-      if (out[r.name] === undefined || r.player === playerKey(steamid64)) out[r.name] = r.value;
+      if (out[r.name] === undefined || r.steamid === playerKey(steamid64)) out[r.name] = r.value;
     }
   } catch (e) {
     if (e.code !== 'ER_NO_SUCH_TABLE') throw e;
@@ -43,15 +32,14 @@ async function getCookies(steamid64, names) {
   return out;
 }
 
-async function setCookies(steamid64, values, access = ACCESS.protected) {
+async function setCookies(steamid64, values) {
   const player = playerKey(steamid64);
-  const ts = Math.floor(Date.now() / 1000);
   for (const [name, value] of Object.entries(values)) {
-    const id = await cookieId(name, { create: true, access });
+    // updated con el reloj de MySQL: es el mismo que usa el plugin para detectar cambios
     await db.query(
-      `INSERT INTO sm_cookie_cache (player, cookie_id, value, timestamp) VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE value = VALUES(value), timestamp = VALUES(timestamp)`,
-      [player, id, String(value).slice(0, 100), ts],
+      `INSERT INTO ${TABLE} (steamid, name, value, updated) VALUES (?, ?, ?, UNIX_TIMESTAMP())
+       ON DUPLICATE KEY UPDATE value = VALUES(value), updated = VALUES(updated)`,
+      [player, String(name).slice(0, 40), String(value).slice(0, 128)],
     );
   }
 }
