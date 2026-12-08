@@ -90,6 +90,7 @@ app.use(session({
 
 // locals antes que csrf: si el token vence, la página de error necesita el menú (path, user, flash)
 app.use(locals);
+app.use(require('./routes/seo').seoLocals);
 app.use(csrf);
 
 const authLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 40 });
@@ -99,6 +100,7 @@ app.use('/vip/comprar', buyLimiter);
 app.use('/', require('./routes/vip'));
 app.use('/mi-vip', require('./routes/account'));
 app.use('/admin', require('./routes/admin'));
+app.use('/', require('./routes/seo').router);
 app.use('/', require('./routes/public'));
 
 app.use((req, res) => {

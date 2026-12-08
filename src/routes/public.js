@@ -103,6 +103,7 @@ router.get('/perfil/:id', asyncH(async (req, res) => {
 
   res.render('profile', {
     title: `${summary?.name || webUser?.persona_name || stats?.name || 'Jugador'} | Nuke Nation`,
+    description: `Perfil de ${summary?.name || webUser?.persona_name || stats?.name || 'jugador'} en Nuke Nation CS:Source${stats ? `: puesto #${stats.pos} del ranking, ${stats.points} puntos, rango ${stats.rank?.name || 'sin rango'}, ${stats.kills ?? 0} kills` : ''}${vipInfo.active ? ', VIP Mítico' : ''}.`,
     profile: {
       steamid64: id, steam2: steam.toSteam2(id), steam3: steam.toSteam3(id),
       name: summary?.name || webUser?.persona_name || stats?.name || 'Jugador',

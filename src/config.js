@@ -75,6 +75,8 @@ module.exports = {
   // SteamID64 separados por coma con acceso al panel /admin (ademas de los admins con flag "z" en data/admins.json)
   extraAdminIds: env('ADMIN_STEAMIDS', '').split(',').map((s) => s.trim()).filter(Boolean),
 
+  // Código de verificación de Google Search Console (meta google-site-verification). No es secreto.
+  googleSiteVerification: env('GOOGLE_SITE_VERIFICATION', ''),
   tables: {
     lr: env('LR_TABLE', 'lvl_base'),
   },
