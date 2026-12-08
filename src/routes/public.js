@@ -113,7 +113,7 @@ router.get('/perfil/:id', asyncH(async (req, res) => {
       name: summary?.name || webUser?.persona_name || stats?.name || 'Jugador',
       avatar: summary?.avatar || webUser?.avatar || '/img/logo-mark.png',
       profileUrl: summary?.profileUrl || `https://steamcommunity.com/profiles/${id}`,
-      country: summary?.country || webUser?.country,
+      country: summary?.country || webUser?.country || stats?.country || null,
       memberSince: webUser?.created_at,
     },
     isOwn: viewer?.steamid64 === id,

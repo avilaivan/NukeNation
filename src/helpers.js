@@ -45,6 +45,21 @@ function flagEmoji(cc) {
   return String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
+// Bandera del país de Steam (loccountrycode). Windows no dibuja los emojis de banderas
+// (muestra "FR"), así que se usa la imagen SVG de flagcdn.com con el emoji como alt.
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(['es'], { type: 'region' }); } catch (_) { /* sin ICU */ }
+const escAttr = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function countryName(cc) {
+  if (!cc || !/^[A-Za-z]{2}$/.test(cc)) return '';
+  try { return regionNames?.of(cc.toUpperCase()) || cc.toUpperCase(); } catch (_) { return cc.toUpperCase(); }
+}
+function flag(cc, cls = '') {
+  if (!cc || !/^[A-Za-z]{2}$/.test(cc)) return '';
+  const name = escAttr(countryName(cc));
+  return `<img class="flag${cls ? ` ${cls}` : ''}" src="https://flagcdn.com/${cc.toLowerCase()}.svg" alt="${flagEmoji(cc)}" title="${name}" width="20" height="15" loading="lazy" decoding="async">`;
+}
+
 // Píldora de puntos estilo "Premier": el color sube por franjas que arrancan en el primer
 // rango de cada grupo (ver src/data/ranks.js). La franja dorada corresponde a Élite Global.
 const { PREMIER_STEPS } = require('./data/ranks');
@@ -53,4 +68,4 @@ function premierClass(points) {
   return PREMIER_STEPS.find(([min]) => p >= min)[1];
 }
 
-module.exports = { premierClass, fmtDate, timeAgo, fmtNumber, fmtMoney, fmtDuration, STATUS_LABEL, flagEmoji };
+module.exports = { premierClass, fmtDate, timeAgo, fmtNumber, fmtMoney, fmtDuration, STATUS_LABEL, flagEmoji, flag, countryName };

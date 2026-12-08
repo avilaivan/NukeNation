@@ -12,7 +12,7 @@
           <a class="staff-card bevel<%= role === 'Fundador' ? ' founder' : '' %>" href="<%= s ? s.profileUrl : 'https://steamcommunity.com/profiles/' + a.steamid64 %>" target="_blank" rel="noopener">
             <img class="bevel-sm" src="<%= s ? s.avatar : '/img/logo-mark.png' %>" alt="" loading="lazy">
             <div class="who">
-              <strong><%= s ? s.name : a.alias %></strong>
+              <strong><%= s ? s.name : a.alias %><%- s ? flag(s.country) : '' %></strong>
               <div class="role <%= role === 'Fundador' ? 'role-fundador' : '' %>"><%= role %></div>
               <div class="small muted"><span class="online-dot <%= s && s.inGame ? 'game' : s && s.online ? 'on' : '' %>"></span><%= s && s.inGame ? 'Jugando CS:S' : s && s.online ? 'En línea en Steam' : 'Desconectado' %></div>
             </div>

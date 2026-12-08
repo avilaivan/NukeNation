@@ -70,7 +70,7 @@
               <a class="player-cell player-link" href="/perfil/<%= p.steamid64 %>">
                 <% const glow = p.pos <= 3 ? 'avatar-glow-' + p.pos : p.staff ? 'avatar-glow-staff' : ''; %>
                 <% if (p.avatar) { %><img class="<%= glow %>" src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph <%= glow %>"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %>
-                <span class="names"><div><span class="<%= p.fx ? 'fx-name ' + p.fx : '' %>"><%= p.name %></span><% if (p.staff) { %><span class="staff-pill<%= p.staff === 'Fundador' ? ' founder' : '' %>"><svg aria-hidden="true"><use href="#i-crosshair"/></svg><%= p.staff === 'Fundador' ? 'FUNDADOR' : 'STAFF' %></span><% } %><% if (p.vip) { %><span class="vip-pill"><svg aria-hidden="true"><use href="#i-diamond"/></svg>VIP</span><% } %></div>
+                <span class="names"><div><span class="<%= p.fx ? 'fx-name ' + p.fx : '' %>"><%= p.name %></span><%- flag(p.country) %><% if (p.staff) { %><span class="staff-pill<%= p.staff === 'Fundador' ? ' founder' : '' %>"><svg aria-hidden="true"><use href="#i-crosshair"/></svg><%= p.staff === 'Fundador' ? 'FUNDADOR' : 'STAFF' %></span><% } %><% if (p.vip) { %><span class="vip-pill"><svg aria-hidden="true"><use href="#i-diamond"/></svg>VIP</span><% } %></div>
                   <% if (p.gameName && p.gameName !== p.name) { %><span class="gname">en el server: <%= p.gameName %></span><% } %></span>
               </a>
             </td>

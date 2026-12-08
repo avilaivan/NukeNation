@@ -44,7 +44,7 @@
             <li class="m<%= p.pos %>">
               <span class="wpos"><%= p.pos %></span>
               <% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %>
-              <span class="wwho"><span class="wn"><%= p.name %></span><span class="wbar"><i style="width:<%= Math.max(4, Math.round(p.kills * 100 / lead)) %>%"></i></span></span>
+              <span class="wwho"><span class="wn"><%= p.name %><%- flag(p.country) %></span><span class="wbar"><i style="width:<%= Math.max(4, Math.round(p.kills * 100 / lead)) %>%"></i></span></span>
               <b><%= fmtNumber(p.kills) %></b>
             </li>
           <% }) %>
@@ -75,7 +75,7 @@
         <tbody>
           <% aces.slice(3).forEach((p) => { %>
             <tr><td class="pos"><%= p.pos %></td>
-              <td><a class="player-cell player-link" href="/perfil/<%= p.steamid64 %>"><% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %><span class="names"><div><span class="<%= p.fx ? 'fx-name ' + p.fx : '' %>"><%= p.name %></span></div></span></a></td>
+              <td><a class="player-cell player-link" href="/perfil/<%= p.steamid64 %>"><% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %><span class="names"><div><span class="<%= p.fx ? 'fx-name ' + p.fx : '' %>"><%= p.name %></span><%- flag(p.country) %></div></span></a></td>
               <td class="num"><%= p.aces %></td></tr>
           <% }) %>
         </tbody>

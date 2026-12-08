@@ -168,7 +168,7 @@ async function enrich(rows) {
   const ids = rows.map((r) => r.steamid64).filter(Boolean);
   const accs = ids.map((id) => steam.toAccountId(id));
   const [users, vips, prof] = await Promise.all([
-    db.query('SELECT steamid64, persona_name, avatar FROM web_users WHERE steamid64 IN (?)', [ids]).catch(() => []),
+    db.query('SELECT steamid64, persona_name, avatar, country FROM web_users WHERE steamid64 IN (?)', [ids]).catch(() => []),
     db.query('SELECT account_id, vip_group, expires FROM vip_users WHERE account_id IN (?) AND (expires = 0 OR expires > UNIX_TIMESTAMP())', [accs]).catch(() => []),
     profiles.getProfiles(ids),
   ]);
@@ -182,6 +182,7 @@ async function enrich(rows) {
     const persona = wu?.persona_name || sp?.persona_name;
     if (persona) r.name = persona;
     r.avatar = wu?.avatar || sp?.avatar || '';
+    r.country = wu?.country || sp?.country || null;
     const vv = v.get(steam.toAccountId(r.steamid64));
     r.vip = vv ? String(vv.vip_group) : null;
     r.staff = STAFF.get(r.steamid64) || null;

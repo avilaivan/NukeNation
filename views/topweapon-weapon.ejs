@@ -34,7 +34,7 @@
         <% w.list.slice(3).forEach((p) => { %>
           <tr data-search="<%= String(p.name + ' ' + (p.gameName || '') + ' ' + p.steamid).toLowerCase() %>">
             <td class="pos"><%= p.pos %></td>
-            <td><a class="player-cell player-link" href="/perfil/<%= p.steamid64 %>"><% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %><span class="names"><div><span class="<%= p.fx ? 'fx-name ' + p.fx : '' %>"><%= p.name %></span><% if (p.staff) { %><span class="staff-pill<%= p.staff === 'Fundador' ? ' founder' : '' %>"><svg aria-hidden="true"><use href="#i-crosshair"/></svg><%= p.staff === 'Fundador' ? 'FUNDADOR' : 'STAFF' %></span><% } %></div></span></a></td>
+            <td><a class="player-cell player-link" href="/perfil/<%= p.steamid64 %>"><% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %><span class="names"><div><span class="<%= p.fx ? 'fx-name ' + p.fx : '' %>"><%= p.name %></span><%- flag(p.country) %><% if (p.staff) { %><span class="staff-pill<%= p.staff === 'Fundador' ? ' founder' : '' %>"><svg aria-hidden="true"><use href="#i-crosshair"/></svg><%= p.staff === 'Fundador' ? 'FUNDADOR' : 'STAFF' %></span><% } %></div></span></a></td>
             <td class="num"><%= fmtNumber(p.kills) %></td>
             <td class="share-col"><span class="sharebar"><i style="width:<%= Math.max(2, Math.round(p.bar)) %>%"></i></span><span class="sharepct"><%= p.share.toFixed(1) %>%</span></td>
           </tr>

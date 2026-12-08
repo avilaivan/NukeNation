@@ -6,7 +6,7 @@
     <% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= String(p.name || '?').trim().charAt(0).toUpperCase() %></span><% } %>
   </div>
   <div class="top-label">TOP <%= p.pos %></div>
-  <a class="player-link" href="/perfil/<%= p.steamid64 %>"><span class="fx-name fx-<%= p.pos %>"><%= p.name %></span><% if (p.staff) { %><span class="staff-pill<%= p.staff === 'Fundador' ? ' founder' : '' %>"><svg aria-hidden="true"><use href="#i-crosshair"/></svg><%= p.staff === 'Fundador' ? 'FUNDADOR' : 'STAFF' %></span><% } %><% if (p.vip) { %><span class="vip-pill"><svg aria-hidden="true"><use href="#i-diamond"/></svg>VIP</span><% } %></a>
+  <a class="player-link" href="/perfil/<%= p.steamid64 %>"><span class="fx-name fx-<%= p.pos %>"><%= p.name %></span><%- flag(p.country) %><% if (p.staff) { %><span class="staff-pill<%= p.staff === 'Fundador' ? ' founder' : '' %>"><svg aria-hidden="true"><use href="#i-crosshair"/></svg><%= p.staff === 'Fundador' ? 'FUNDADOR' : 'STAFF' %></span><% } %><% if (p.vip) { %><span class="vip-pill"><svg aria-hidden="true"><use href="#i-diamond"/></svg>VIP</span><% } %></a>
   <div class="rank-cell"><%- include('rank-emblem', { rank: p.rank, size: 'md' }) %><span><%= p.rank.name %></span></div>
   <div class="pts"><%= fmtNumber(p.points) %><small>pts</small></div>
   <div class="top-stats">

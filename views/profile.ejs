@@ -3,7 +3,7 @@
   <div class="profile-head bevel" style="--level-color:<%= level.color %>">
     <div class="avatar-frame bevel"><img class="bevel" src="<%= profile.avatar %>" alt="Avatar de <%= profile.name %>"></div>
     <div>
-      <h1><%= profile.name %> <% if (profile.country) { %><span title="<%= profile.country %>" style="font-size:.6em"><%= flagEmoji(profile.country) %></span><% } %></h1>
+      <h1><%= profile.name %> <%- flag(profile.country, "flag-lg") %></h1>
       <div class="ids">
         <button type="button" data-copy="<%= profile.steam2 %>" title="Copiar SteamID"><%= profile.steam2 %></button>
         <button type="button" data-copy="<%= profile.steamid64 %>" title="Copiar SteamID64"><%= profile.steamid64 %></button>

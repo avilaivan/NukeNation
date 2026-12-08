@@ -27,7 +27,7 @@ async function getProfiles(ids) {
   if (!unique.length) return new Map();
   let rows = [];
   try {
-    rows = await db.query('SELECT steamid64, persona_name, avatar, updated_at FROM web_steam_profiles WHERE steamid64 IN (?)', [unique]);
+    rows = await db.query('SELECT steamid64, persona_name, avatar, country, updated_at FROM web_steam_profiles WHERE steamid64 IN (?)', [unique]);
   } catch (_) { return new Map(); } // tabla aún no creada
   const map = new Map(rows.map((r) => [r.steamid64, r]));
   const missing = unique.filter((id) => !map.has(id));
@@ -38,7 +38,7 @@ async function getProfiles(ids) {
         new Promise((resolve) => { setTimeout(() => resolve({}), 4000); }),
       ]);
       await save(fresh);
-      for (const p of Object.values(fresh)) map.set(p.steamid, { steamid64: p.steamid, persona_name: p.name, avatar: p.avatarSmall || p.avatar });
+      for (const p of Object.values(fresh)) map.set(p.steamid, { steamid64: p.steamid, persona_name: p.name, avatar: p.avatarSmall || p.avatar, country: p.country });
     } catch (e) { console.warn('[perfiles]', e.message); }
   }
   return map;
