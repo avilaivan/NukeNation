@@ -38,8 +38,13 @@ function isWebAdmin(steamid64) {
   return !!(a && a.flags.includes('z'));
 }
 
+async function totalUsers() {
+  const r = await db.one('SELECT COUNT(*) n FROM web_users');
+  return Number(r?.n || 0);
+}
+
 function isStaff(steamid64) {
   return !!adminEntry(steamid64);
 }
 
-module.exports = { upsertFromSteam, getUser, userIndex, adminEntry, isWebAdmin, isStaff, ADMINS };
+module.exports = { upsertFromSteam, getUser, userIndex, totalUsers, adminEntry, isWebAdmin, isStaff, ADMINS };

@@ -14,12 +14,13 @@ const PAGES = {
   '/ranking': { desc: 'Ranking de jugadores de Nuke Nation CS:Source: puntos, rangos de Silver a Global Elite, kills, K/D, porcentaje de headshots y horas jugadas.', priority: '0.9', freq: 'hourly' },
   '/vip': { desc: 'VIP Mítico de Nuke Nation CS:Source: reserva de slot, colores de chat, skins de granadas, efectos y más. Se activa solo al pagar con Mercado Pago.', priority: '0.8', freq: 'weekly' },
   '/reglas': { desc: 'Reglas de los servidores de Counter-Strike: Source y CS:GO de Nuke Nation: sanciones, uso del micrófono, reportes y conducta en el servidor.', priority: '0.6', freq: 'weekly' },
+  '/topweapon': { desc: 'Top armas de Nuke Nation CS:Source: kills por arma, líderes de cada arma y ranking de ACEs del servidor.', priority: '0.7', freq: 'daily' },
   '/noticias': { desc: 'Noticias y anuncios de Nuke Nation: torneos, eventos, actualizaciones del servidor de CS:Source y novedades de la comunidad.', priority: '0.7', freq: 'daily' },
   '/staff': { desc: 'Staff de Nuke Nation: fundadores, administradores y moderadores del servidor argentino de Counter-Strike: Source.', priority: '0.5', freq: 'weekly' },
 };
 
 // Secciones privadas o sin valor para buscadores
-const PRIVATE = /^\/(admin|mi-vip|auth|pago|api|webhooks|buscar|topweapon|perfil$)/;
+const PRIVATE = /^\/(admin|mi-vip|auth|pago|api|webhooks|buscar|perfil$)/;
 
 // Middleware: deja en res.locals lo que usa el <head>
 function seoLocals(req, res, next) {
@@ -45,7 +46,6 @@ router.get('/robots.txt', (req, res) => {
     'Disallow: /api/',
     'Disallow: /webhooks/',
     'Disallow: /buscar',
-    'Disallow: /topweapon',
     'Disallow: /ranking?*q=',
     'Disallow: /ranking?*order=',
     '',

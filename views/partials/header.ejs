@@ -5,11 +5,10 @@
       <span>Nuke <b>Nation</b></span>
     </a>
     <ul class="nav-links">
-      <% const links = [['/', 'Inicio'], ['/servidor', 'Servidor'], ['/ranking', 'Ranking'], ['/noticias', 'Noticias'], ['/staff', 'Staff'], ['/reglas', 'Reglas'], ['/vip', 'VIP']]; %>
+      <% const links = [['/', 'Inicio'], ['/servidor', 'Servidor'], ['/ranking', 'Ranking'], ['/topweapon', 'Top armas'], ['/noticias', 'Noticias'], ['/staff', 'Staff'], ['/reglas', 'Reglas'], ['/vip', 'VIP']]; %>
       <% links.forEach(([href, label]) => { const active = href === '/' ? path === '/' : path.startsWith(href); %>
         <li><a href="<%= href %>" <%- active ? 'aria-current="page"' : '' %> class="<%= href === '/vip' ? 'nav-vip' : '' %>"><%= label %></a></li>
       <% }) %>
-      <% if (isStaff) { %><li><a href="/topweapon" <%- path.startsWith('/topweapon') ? 'aria-current="page"' : '' %>>TopWeapon</a></li><% } %>
     </ul>
     <div class="nav-right">
       <% if (user) { %>

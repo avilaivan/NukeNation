@@ -81,15 +81,13 @@
         <% } %>
       </div>
 
-      <% if (canSeeWeapons) { %>
       <div class="panel bevel">
-        <h3>Armas favoritas <span class="badge badge-pending">Beta staff</span></h3>
+        <h3>Armas favoritas</h3>
         <% if (weapons.length) { %>
-          <p class="muted">Desde el <%= weaponsSince %>: <%= fmtNumber(weapons.reduce((a, w) => a + Number(w.kills), 0)) %> kills. No se comparan con las kills del ranking, que suman toda la historia.</p>
+          <p class="muted small"><%= fmtNumber(weapons.reduce((a, w) => a + Number(w.kills), 0)) %> kills con armas desde el <%= weaponsSince %>.</p>
           <table><tbody><% weapons.forEach((w) => { %><tr><td class="mono"><%= w.weapon %></td><td class="num"><%= fmtNumber(w.kills) %> kills</td></tr><% }) %></tbody></table>
-        <% } else { %><p class="muted">Sin datos de TopWeapon.</p><% } %>
+        <% } else { %><p class="muted">Todavía sin kills registradas por arma.</p><% } %>
       </div>
-      <% } %>
     </div>
   </div>
 </section>

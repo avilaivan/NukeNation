@@ -97,16 +97,26 @@ async function monthsOf(steamid64) {
   return Math.floor(Number(r.d) / 30);
 }
 
-function medalsFor({ months, vip, isStaff, isFounder, lrRank, userIndex }) {
+// Medallas visibles según el rol:
+//  - jugador: solo las que puede conseguir jugando (las de staff/admin/fundador no se muestran)
+//  - staff: además la de staff, y la de admin en gris (puede llegar a tenerla)
+//  - admin: staff + admin · fundador: staff + admin + fundador
+// Pionero solo se muestra si todavía se puede conseguir (o si ya la tiene).
+function medalsFor({ months, vip, role, lrRank, userIndex, pioneerOpen = true }) {
+  const isFounder = role === 'Fundador';
+  const isAdmin = isFounder || role === 'Admin';
+  const isStaff = isAdmin || role === 'Staff';
   const medals = [];
   for (const l of LEVELS.slice(1)) {
     medals.push({ key: l.key, name: l.name, desc: l.desc, color: l.color, unlocked: months >= l.min, icon: 'atom' });
   }
   medals.push({ key: 'permanente', name: 'Eterno', desc: 'VIP permanente', color: '#ffffff', unlocked: !!vip?.permanent, icon: 'infinity' });
-  medals.push({ key: 'staff', name: 'Staff', desc: 'Miembro del staff de Nuke Nation', color: '#43e2ff', unlocked: !!isStaff, icon: 'shield' });
-  medals.push({ key: 'fundador', name: 'Fundador', desc: 'Fundador / Root del servidor', color: '#f2c14e', unlocked: !!isFounder, icon: 'crown' });
+  if (isFounder) medals.push({ key: 'fundador', name: 'Fundador', desc: 'Fundador del servidor', color: '#f2c14e', unlocked: true, icon: 'crown' });
+  if (isStaff) medals.push({ key: 'admin', name: 'Admin', desc: 'Administrador de Nuke Nation', color: '#ff6b81', unlocked: isAdmin, icon: 'diamond' });
+  if (isStaff) medals.push({ key: 'staff', name: 'Staff', desc: 'Miembro del staff de Nuke Nation', color: '#43e2ff', unlocked: true, icon: 'shield' });
   medals.push({ key: 'elite-global', name: 'Élite Global', desc: 'Alcanzó el rango máximo en LevelRanks', color: '#ff9f43', unlocked: lrRank >= 18, icon: 'star' });
-  medals.push({ key: 'pionero', name: 'Pionero', desc: 'Uno de los primeros 100 en registrarse en la web', color: '#7bed9f', unlocked: userIndex > 0 && userIndex <= 100, icon: 'flag' });
+  const pioneer = userIndex > 0 && userIndex <= 100;
+  if (pioneer || pioneerOpen) medals.push({ key: 'pionero', name: 'Pionero', desc: 'Uno de los primeros 100 en registrarse en la web', color: '#7bed9f', unlocked: pioneer, icon: 'flag' });
   return medals;
 }
 

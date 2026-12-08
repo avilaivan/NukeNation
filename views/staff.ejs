@@ -4,9 +4,9 @@
   <p>Quienes mantienen el servidor y la comunidad. Tocá cualquier tarjeta para ver su perfil de Steam.</p>
 </section>
 <section class="wrap">
-  <% ['Fundador', 'Head Admin', 'Admin'].forEach((role) => { const list = staff.filter((s) => s.role === role); if (!list.length) return; %>
+  <% ['Fundador', 'Admin', 'Staff'].forEach((role) => { const list = staff.filter((s) => s.role === role); if (!list.length) return; %>
     <div class="staff-group">
-      <h2 style="font-size:1.4rem"><%= role === 'Admin' ? 'Administradores' : role === 'Head Admin' ? 'Head Admins' : 'Fundadores' %></h2>
+      <h2 style="font-size:1.4rem"><%= role === 'Fundador' ? 'Fundador' : role === 'Admin' ? 'Admins' : 'Staff' %></h2>
       <div class="staff-grid">
         <% list.forEach((a) => { const s = a.steam; %>
           <a class="staff-card bevel<%= role === 'Fundador' ? ' founder' : '' %>" href="<%= s ? s.profileUrl : 'https://steamcommunity.com/profiles/' + a.steamid64 %>" target="_blank" rel="noopener">

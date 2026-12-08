@@ -54,7 +54,7 @@ router.get('/ranking', asyncH(async (req, res) => {
 router.get('/staff', asyncH(async (req, res) => {
   const visible = users.ADMINS.filter((a) => a.visible !== false);
   const summaries = await steam.getPlayerSummaries(visible.map((a) => a.steamid64));
-  const order = { Fundador: 0, 'Head Admin': 1, Admin: 2 };
+  const order = { Fundador: 0, Admin: 1, Staff: 2 };
   const staff = visible
     .map((a) => ({ ...a, steam: summaries[a.steamid64] || null }))
     .sort((a, b) => (order[a.role] ?? 9) - (order[b.role] ?? 9) || b.immunity - a.immunity);
@@ -93,13 +93,15 @@ router.get('/perfil/:id', asyncH(async (req, res) => {
   }
   const admin = users.adminEntry(id);
   const level = vip.levelFor(months);
-  const idx = webUser ? await users.userIndex(id) : 0;
+  const [idx, totalUsers, weapons] = await Promise.all([
+    webUser ? users.userIndex(id) : 0,
+    users.totalUsers().catch(() => 0),
+    ranking.playerWeapons(id),
+  ]);
   const medals = vip.medalsFor({
-    months, vip: vipInfo, isStaff: !!admin, isFounder: admin?.role === 'Fundador', lrRank: stats?.rank?.index || 0, userIndex: idx,
+    months, vip: vipInfo, role: admin?.role || null, lrRank: stats?.rank?.index || 0, userIndex: idx, pioneerOpen: totalUsers < 100,
   });
   const viewer = req.session.user;
-  const canSeeWeapons = !!(viewer && users.isStaff(viewer.steamid64));
-  const weapons = canSeeWeapons ? await ranking.playerWeapons(id) : [];
 
   res.render('profile', {
     title: `${summary?.name || webUser?.persona_name || stats?.name || 'Jugador'} | Nuke Nation`,
@@ -113,7 +115,7 @@ router.get('/perfil/:id', asyncH(async (req, res) => {
       memberSince: webUser?.created_at,
     },
     isOwn: viewer?.steamid64 === id,
-    admin, vipInfo, stats, level, medals, history, weapons, canSeeWeapons, levels: vip.LEVELS, weaponsSince: ranking.TOPWEAPON_SINCE,
+    admin, vipInfo, stats, level, medals, history, weapons, levels: vip.LEVELS, weaponsSince: ranking.TOPWEAPON_SINCE,
   });
 }));
 
@@ -131,13 +133,10 @@ router.get('/buscar', (req, res) => {
   return res.redirect(`/ranking?q=${encodeURIComponent(q)}`);
 });
 
-// TopWeapon esta en testeo: visible solo para el staff
+// TopWeapon: solo datos del plugin topweapon.sp (nn_topweapon_*), nunca de LevelRanks
 router.get('/topweapon', asyncH(async (req, res) => {
-  if (!req.session.user || !users.isStaff(req.session.user.steamid64)) {
-    return res.status(404).render('error', { title: 'No encontrado', message: 'La página no existe.' });
-  }
   const [weapons, aces] = await Promise.all([ranking.topWeapons(), ranking.topAces()]);
-  res.render('topweapon', { title: 'TopWeapon (beta) | Nuke Nation', weapons, aces, since: ranking.TOPWEAPON_SINCE });
+  res.render('topweapon', { title: 'Top armas y ACEs | Nuke Nation', weapons, aces, since: ranking.TOPWEAPON_SINCE });
 }));
 
 router.get('/health', (req, res) => res.json({ ok: true, bot: require('../services/discord-bot').status() }));
