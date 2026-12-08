@@ -55,6 +55,8 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false,
 }));
 app.use(compression());
+// Límite general por IP: frena abusos/scrapers sin molestar a un visitante normal
+app.use(rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false, skip: (req) => req.path === '/health' || req.path.startsWith('/webhooks') }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: config.isProd ? '7d' : 0 }));
 
 // Webhooks: JSON crudo, sin sesion ni CSRF
@@ -86,8 +88,9 @@ app.use(session({
   },
 }));
 
-app.use(csrf);
+// locals antes que csrf: si el token vence, la página de error necesita el menú (path, user, flash)
 app.use(locals);
+app.use(csrf);
 
 const authLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 40 });
 const buyLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 15 });
@@ -104,6 +107,18 @@ app.use((req, res) => {
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
+  // Si el error ocurrió antes de cargar los datos de las vistas, se completan para poder dibujar la página
+  res.locals.path ??= req.path;
+  res.locals.user ??= null;
+  res.locals.flash ??= null;
+  res.locals.isAdmin ??= false;
+  res.locals.isStaff ??= false;
+  res.locals.csrf ??= '';
+  // Errores del cliente (URL mal codificada, cuerpo inválido, etc.): sin ruido en los logs ni 500
+  const status = err.status || err.statusCode;
+  if (status >= 400 && status < 500 || err instanceof URIError) {
+    return res.status(status || 400).render('error', { title: 'Pedido inválido', message: 'La dirección o el formulario no son válidos.' });
+  }
   console.error('[error]', req.method, req.originalUrl, err);
   res.status(500).render('error', { title: 'Error', message: 'Algo salió mal. Intentá de nuevo en unos minutos.' });
 });

@@ -74,7 +74,9 @@ router.get('/noticias', asyncH(async (req, res) => {
 
 // Perfil publico de cualquier jugador (SteamID64, STEAM_0:x:y o account id)
 router.get('/perfil/:id', asyncH(async (req, res) => {
-  const id = await steam.resolveAnyId(decodeURIComponent(String(req.params.id)));
+  let raw = String(req.params.id);
+  try { raw = decodeURIComponent(raw); } catch (_) { /* ya viene decodificado */ }
+  const id = await steam.resolveAnyId(raw.slice(0, 200));
   if (!id) return res.status(404).render('error', { title: 'Perfil no encontrado', message: 'SteamID inválido.' });
 
   const accountId = steam.toAccountId(id);

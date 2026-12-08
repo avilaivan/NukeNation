@@ -32,7 +32,8 @@ function flash(req, type, message) {
 
 function requireLogin(req, res, next) {
   if (!req.session.user) {
-    req.session.returnTo = req.originalUrl;
+    // Tras el login se vuelve a la página: un POST (p. ej. comprar VIP) vuelve a la sección, no al formulario
+    req.session.returnTo = req.method === 'GET' ? req.originalUrl : (req.originalUrl.startsWith('/vip') ? '/vip' : '/');
     return res.redirect('/auth/steam');
   }
   next();

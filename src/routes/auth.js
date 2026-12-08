@@ -9,7 +9,7 @@ router.get('/steam', (req, res) => {
   res.redirect(steam.loginUrl());
 });
 
-router.get('/steam/return', asyncH(async (req, res) => {
+router.get('/steam/return', asyncH(async (req, res, next) => {
   const steamid64 = await steam.verifyLogin(req.query);
   if (!steamid64) {
     flash(req, 'error', 'No pudimos verificar tu inicio de sesión con Steam. Probá de nuevo.');
@@ -19,7 +19,7 @@ router.get('/steam/return', asyncH(async (req, res) => {
   const returnTo = req.session.returnTo;
   // Regenerar sesion para evitar fijacion de sesion
   req.session.regenerate((err) => {
-    if (err) throw err;
+    if (err) return next(err); // un throw acá (callback) tiraba abajo todo el proceso
     req.session.user = {
       steamid64: user.steamid64,
       account_id: user.account_id,

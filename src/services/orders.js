@@ -28,7 +28,19 @@ async function getPendingOrder(steamid64) {
   );
 }
 
+const creating = new Set(); // usuarios con una orden creándose (evita doble clic)
+
 async function createOrder(user, provider) {
+  if (creating.has(user.steamid64)) throw new OrderError('Tu compra ya se está iniciando, esperá unos segundos.');
+  creating.add(user.steamid64);
+  try {
+    return await createOrderUnlocked(user, provider);
+  } finally {
+    creating.delete(user.steamid64);
+  }
+}
+
+async function createOrderUnlocked(user, provider) {
   const price = PRICES[provider];
   if (!price) throw new OrderError('Medio de pago inválido.');
   if (provider === 'mercadopago' && !mp.enabled()) throw new OrderError('Mercado Pago no está configurado todavía.');
@@ -149,6 +161,14 @@ async function processMercadoPagoPayment(paymentId) {
   }
   if (['rejected', 'cancelled', 'refunded', 'charged_back'].includes(p.status)) {
     await markFailed(publicId, 'mercadopago', `${p.status}/${p.status_detail}`);
+    if (['refunded', 'charged_back'].includes(p.status)) {
+      // Pago devuelto después de acreditar el VIP: se avisa en el registro del admin (no se quita solo)
+      const o = await db.one("SELECT steamid64, status FROM web_orders WHERE public_id = ? AND provider = 'mercadopago'", [publicId]);
+      if (o?.status === 'approved') {
+        await audit.log(o.steamid64, 'payment_reversed', { publicId, paymentId: String(p.id), status: p.status });
+        console.warn(`[pagos] pago ${p.id} (${publicId}) ${p.status}: revisar el VIP en /admin`);
+      }
+    }
   }
   return { ok: false, reason: p.status, publicId };
 }

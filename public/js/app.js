@@ -397,4 +397,22 @@
       }(t0));
     }, delay);
   });
+
+  // ---- Firma DKZ del footer ----
+  // Safari (Mac/iPhone) no muestra la transparencia de los WebM: ahí se usa el WebP animado.
+  $$('[data-dkz] video').forEach((video) => {
+    const ua = navigator.userAgent;
+    const isSafari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|FxiOS|Android/.test(ua);
+    if (isSafari || !video.canPlayType('video/webm; codecs="vp09.00.10.08"')) {
+      const img = document.createElement('img');
+      img.src = '/img/brand/dkz-sign.webp';
+      img.alt = '';
+      img.className = 'footer-credit-video';
+      img.loading = 'lazy';
+      video.replaceWith(img);
+      return;
+    }
+    video.muted = true;
+    video.play().catch(() => {});
+  });
 }());
