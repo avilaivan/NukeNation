@@ -285,7 +285,7 @@ void OpenMainMenu(int client)
 
 public int MenuHandler_Main(Menu menu, MenuAction action, int param1, int param2)
 {
-    if (action == MenuAction.Select)
+    if (action == MenuAction_Select)
     {
         char sInfo[32];
         menu.GetItem(param2, sInfo, sizeof(sInfo));
@@ -310,7 +310,7 @@ public int MenuHandler_Main(Menu menu, MenuAction action, int param1, int param2
             QueryTopAces(param1);
         }
     }
-    else if (action == MenuAction.End)
+    else if (action == MenuAction_End)
     {
         delete menu;
     }
@@ -424,7 +424,7 @@ public void SQL_OnWeaponListLoaded(Database db, DBResultSet results, const char[
 
 public int MenuHandler_WeaponSelect(Menu menu, MenuAction action, int param1, int param2)
 {
-    if (action == MenuAction.Select)
+    if (action == MenuAction_Select)
     {
         char sWeapon[32];
         menu.GetItem(param2, sWeapon, sizeof(sWeapon));
@@ -432,11 +432,11 @@ public int MenuHandler_WeaponSelect(Menu menu, MenuAction action, int param1, in
 
         QueryTopPlayersForWeapon(param1, sWeapon, g_iMenuMode[param1]);
     }
-    else if (action == MenuAction.Cancel && param2 == MenuCancel_ExitBack)
+    else if (action == MenuAction_Cancel && param2 == MenuCancel_ExitBack)
     {
         OpenMainMenu(param1);
     }
-    else if (action == MenuAction.End)
+    else if (action == MenuAction_End)
     {
         delete menu;
     }
@@ -540,7 +540,7 @@ public void SQL_OnTopPlayersLoaded(Database db, DBResultSet results, const char[
 
 public int MenuHandler_WeaponRanking(Menu menu, MenuAction action, int param1, int param2)
 {
-    if (action == MenuAction.Cancel && param2 == MenuCancel_ExitBack)
+    if (action == MenuAction_Cancel && param2 == MenuCancel_ExitBack)
     {
         int mode = g_iMenuMode[param1];
         if (mode == MENU_MODE_ONLINE || mode == MENU_MODE_OFFLINE)
@@ -556,7 +556,7 @@ public int MenuHandler_WeaponRanking(Menu menu, MenuAction action, int param1, i
             OpenMainMenu(param1);
         }
     }
-    else if (action == MenuAction.End)
+    else if (action == MenuAction_End)
     {
         delete menu;
     }
@@ -633,7 +633,7 @@ public void SQL_OnMyWeaponsLoaded(Database db, DBResultSet results, const char[]
 
 public int MenuHandler_MyWeaponsSelect(Menu menu, MenuAction action, int param1, int param2)
 {
-    if (action == MenuAction.Select)
+    if (action == MenuAction_Select)
     {
         char sWeapon[32];
         menu.GetItem(param2, sWeapon, sizeof(sWeapon));
@@ -641,11 +641,11 @@ public int MenuHandler_MyWeaponsSelect(Menu menu, MenuAction action, int param1,
 
         QueryTopPlayersForWeapon(param1, sWeapon, MENU_MODE_MY_WEAPONS);
     }
-    else if (action == MenuAction.Cancel && param2 == MenuCancel_ExitBack)
+    else if (action == MenuAction_Cancel && param2 == MenuCancel_ExitBack)
     {
         OpenMainMenu(param1);
     }
-    else if (action == MenuAction.End)
+    else if (action == MenuAction_End)
     {
         delete menu;
     }
@@ -704,11 +704,11 @@ public void SQL_OnTopAcesLoaded(Database db, DBResultSet results, const char[] e
 
 public int MenuHandler_SimpleBack(Menu menu, MenuAction action, int param1, int param2)
 {
-    if (action == MenuAction.Cancel && param2 == MenuCancel_ExitBack)
+    if (action == MenuAction_Cancel && param2 == MenuCancel_ExitBack)
     {
         OpenMainMenu(param1);
     }
-    else if (action == MenuAction.End)
+    else if (action == MenuAction_End)
     {
         delete menu;
     }
@@ -815,5 +815,3 @@ void FormatWeaponName(const char[] raw, char[] out, int maxlen)
         out[0] = CharToUpper(out[0]);
     }
 }
-
-
