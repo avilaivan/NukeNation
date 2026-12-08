@@ -59,12 +59,12 @@ services:
       - key: DISCORD_BOT_TOKEN
         sync: false
       - key: DISCORD_NEWS_CHANNEL_ID
-        sync: false
+        value: "1291124868930207796"   # #anuncios
       - key: DISCORD_RULES_CHANNEL_ID
-        sync: false
+        value: "1291108881350660239"  # #reglas-csgo-css
       - key: DISCORD_INFO_CHANNEL_ID
-        sync: false
+        value: "1366093036378914847"   # #info-server-css
       - key: DISCORD_VIP_CHANNEL_ID
-        sync: false
+        value: "1455955625954508923"    # #vip-css
       - key: DISCORD_TICKET_URL
-        sync: false
+        value: https://discord.com/channels/1291107551005511752/1291136016584806481   # #tickets
