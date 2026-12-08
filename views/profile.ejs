@@ -73,7 +73,7 @@
             <div class="stat"><b><%= stats.hs %>%</b><span>Headshots</span></div>
             <div class="stat"><b><%= stats.accuracy %>%</b><span>Precisión</span></div>
             <div class="stat"><b><%= fmtNumber(stats.assists) %></b><span>Asistencias</span></div>
-            <div class="stat"><b><%= fmtNumber(stats.playtimeHours >= 100 ? Math.round(stats.playtimeHours) : stats.playtimeHours) %><small class="unit">hs</small></b><span>Tiempo jugado</span></div>
+            <div class="stat"><b><%= Number(stats.playtimeHours).toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) %><small class="unit">hs</small></b><span>Tiempo jugado</span></div>
           </div>
           <p class="small muted" style="margin:12px 0 0">Última conexión: <%= stats.lastConnect ? timeAgo(stats.lastConnect) : '-' %></p>
         <% } else { %>
