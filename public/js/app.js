@@ -59,7 +59,7 @@
     async function refresh() {
       if (document.hidden) return;
       try {
-        const s = await fetch('/api/status').then((r) => r.json());
+        const s = await fetch('/api/status', { cache: 'no-store' }).then((r) => r.json());
         const mapEl = $('[data-live-map]', live); mapEl.textContent = s.map; mapEl.classList.toggle('long', String(s.map || '').length > 14);
         $('[data-live-players]', live).textContent = s.players;
         $('[data-live-max]', live).textContent = s.maxPlayers;
@@ -69,13 +69,18 @@
         st.classList.toggle('off', !s.online);
         const list = $('[data-live-list]', live);
         if (list) {
+          const empty = s.players > 0 ? `${s.players} jugando ahora (actualizando la lista…)` : 'Nadie conectado ahora mismo';
           list.innerHTML = s.list.length
             ? s.list.map((p) => `<li><span>${esc(p.name)}</span><span>${p.score}</span><span>${fmt(p.duration)}</span></li>`).join('')
-            : '<li><span class="muted">Nadie conectado ahora mismo</span><span></span><span></span></li>';
+            : `<li><span class="muted">${empty}</span><span></span><span></span></li>`;
         }
       } catch (_) { /* reintenta en el proximo ciclo */ }
     }
-    setInterval(refresh, 20000);
+    // Tiempo real: cada 10 s, al volver a la pestaña y apenas carga (por si la página vino de caché)
+    setInterval(refresh, 10000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    window.addEventListener('pageshow', refresh);
+    setTimeout(refresh, 1500);
   }
 
   // ---- Resultado de pago: refrescar mientras esté pendiente ----

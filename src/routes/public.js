@@ -28,7 +28,7 @@ router.get('/', asyncH(async (req, res) => {
 
 router.get('/api/status', asyncH(async (req, res) => {
   const s = await serverStatus.getStatus();
-  res.set('Cache-Control', 'public, max-age=10');
+  res.set('Cache-Control', 'no-store'); // siempre el dato más nuevo (se consulta en segundo plano cada 10 s)
   res.json(s);
 }));
 

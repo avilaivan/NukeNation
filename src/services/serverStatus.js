@@ -1,48 +1,103 @@
-// Estado del servidor de juego con cache (evita consultar UDP en cada request)
+// Estado del servidor de juego en tiempo (casi) real.
+//  - Se consulta en segundo plano cada 10 s por UDP (A2S), con reintentos.
+//  - Si UDP no responde, respaldo con la API de Steam (IGameServersService/GetServerList).
+//  - Un paquete perdido no borra los datos: se conserva el último estado bueno hasta 3 min.
+//  - Las páginas y /api/status leen siempre de memoria (respuesta instantánea).
 const config = require('../config');
 const { queryInfo, queryPlayers } = require('./a2s');
 
-const TTL = 15 * 1000;
-let cache = { at: 0, data: null };
+const POLL_MS = 10 * 1000;
+const KEEP_LAST_GOOD_MS = 3 * 60 * 1000;
+
+let current = null; // último estado publicado
+let lastGood = null; // último estado online
+let lastList = { at: 0, list: [] }; // última lista de jugadores obtenida
 let inflight = null;
+let timer = null;
+
+async function retry(fn, attempts, timeout) {
+  let err;
+  for (let i = 0; i < attempts; i++) {
+    try { return await fn(timeout); } catch (e) { err = e; }
+  }
+  throw err;
+}
+
+// Respaldo HTTP: la API de Steam conoce el servidor por el master server (sin lista de jugadores)
+async function steamApiStatus(host, port) {
+  if (!config.steam.apiKey) throw new Error('sin STEAM_API_KEY');
+  const url = `https://api.steampowered.com/IGameServersService/GetServerList/v1/?key=${config.steam.apiKey}&filter=${encodeURIComponent(`\\appid\\240\\addr\\${host}:${port}`)}&limit=1`;
+  const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+  const s = (await r.json())?.response?.servers?.[0];
+  if (!s) throw new Error('Steam no lista el servidor');
+  return { name: s.name, map: s.map, players: (s.players || 0) - (s.bots || 0), bots: s.bots || 0, maxPlayers: s.max_players, vac: !!s.secure };
+}
 
 async function fetchStatus() {
   const { host, port } = config.server;
+  const base = { address: `${host}:${port}`, updatedAt: Date.now() };
+  let info = null;
+  let source = 'a2s';
   try {
-    const info = await queryInfo(host, port);
-    let players = [];
-    try { players = await queryPlayers(host, port); } catch (_) { /* algunos server bloquean A2S_PLAYER */ }
-    return {
-      online: true,
-      name: info.name,
-      map: info.map,
-      players: info.players - info.bots,
-      bots: info.bots,
-      maxPlayers: info.maxPlayers,
-      vac: !!info.vac,
-      list: players,
-      address: `${host}:${port}`,
-      updatedAt: Date.now(),
-    };
+    const i = await retry((t) => queryInfo(host, port, t), 3, 2000);
+    info = { name: i.name, map: i.map, players: i.players - i.bots, bots: i.bots, maxPlayers: i.maxPlayers, vac: !!i.vac };
   } catch (e) {
-    return {
-      online: false, name: config.server.name, map: '-', players: 0, bots: 0, maxPlayers: 0,
-      list: [], address: `${host}:${port}`, error: e.message, updatedAt: Date.now(),
-    };
+    try { info = await steamApiStatus(host, port); source = 'steam'; } catch (e2) {
+      return { ...base, online: false, error: `${e.message}; ${e2.message}` };
+    }
   }
+  let list = null;
+  if (source === 'a2s' && info.players > 0) {
+    try {
+      list = await retry((t) => queryPlayers(host, port, t), 2, 2500);
+      lastList = { at: Date.now(), list };
+    } catch (_) { /* se usa la última lista conocida */ }
+  } else if (info.players === 0) {
+    list = [];
+    lastList = { at: Date.now(), list };
+  }
+  if (!list && Date.now() - lastList.at < KEEP_LAST_GOOD_MS) list = lastList.list;
+  return {
+    ...base, online: true, source, ...info,
+    list: list || [],
+    listAvailable: !!list, // false: hay gente pero la lista no se pudo leer
+  };
 }
 
-async function getStatus() {
-  if (cache.data && Date.now() - cache.at < TTL) return cache.data;
-  if (!inflight) {
-    inflight = fetchStatus().then((d) => {
-      // Si falla un sondeo puntual pero hace poco estaba online, mantener el dato anterior
-      if (!d.online && cache.data?.online && Date.now() - cache.at < 60000) return cache.data;
-      cache = { at: Date.now(), data: d };
-      return d;
-    }).finally(() => { inflight = null; });
-  }
+async function poll() {
+  if (inflight) return inflight;
+  inflight = fetchStatus().then((d) => {
+    if (d.online) {
+      lastGood = d;
+      current = d;
+    } else if (lastGood && Date.now() - lastGood.updatedAt < KEEP_LAST_GOOD_MS) {
+      current = { ...lastGood, stale: true }; // falla puntual: se muestra lo último bueno
+    } else {
+      current = {
+        online: false, name: config.server.name, map: '-', players: 0, bots: 0, maxPlayers: lastGood?.maxPlayers || 0,
+        list: [], listAvailable: true, address: d.address, error: d.error, updatedAt: d.updatedAt,
+      };
+    }
+    return current;
+  }).catch((e) => {
+    console.warn('[estado servidor]', e.message);
+    return current;
+  }).finally(() => { inflight = null; });
   return inflight;
 }
 
-module.exports = { getStatus };
+function start() {
+  if (timer) return;
+  poll();
+  timer = setInterval(poll, POLL_MS);
+  timer.unref?.();
+}
+
+async function getStatus() {
+  start();
+  // Primera vez o dato viejo (por ejemplo tras dormir el servicio): se espera una consulta nueva
+  if (!current || Date.now() - current.updatedAt > POLL_MS * 3) return (await poll()) || current;
+  return current;
+}
+
+module.exports = { getStatus, start };

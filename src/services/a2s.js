@@ -12,6 +12,7 @@ function request(host, port, buildPacket, expectHeader, timeout = 2500) {
     const sock = dgram.createSocket('udp4');
     let done = false;
     let challenges = 0;
+    const parts = new Map(); // respuestas en varios paquetes: id -> { total, chunks[] }
     const finish = (err, data) => {
       if (done) return;
       done = true;
@@ -21,19 +22,35 @@ function request(host, port, buildPacket, expectHeader, timeout = 2500) {
     };
     const timer = setTimeout(() => finish(new Error('A2S timeout')), timeout);
 
+    const handle = (msg) => {
+      const header = msg[4];
+      if (header === 0x41) { // S2C_CHALLENGE
+        if (++challenges > 4) return finish(new Error('Demasiados challenges A2S'));
+        sock.send(buildPacket(msg.subarray(5, 9)), port, host);
+        return;
+      }
+      if (header === expectHeader) finish(null, msg.subarray(5));
+    };
+
     sock.on('error', (e) => finish(e));
     sock.on('message', (msg) => {
       if (msg.length < 5) return;
-      // Respuesta en un solo paquete (-1). Multi-paquete (-2) no se espera para info/players de 32 slots.
-      if (msg.readInt32LE(0) !== -1) return finish(new Error('Respuesta A2S multipaquete no soportada'));
-      const header = msg[4];
-      if (header === 0x41) { // S2C_CHALLENGE
-        if (++challenges > 4) return finish(new Error("Demasiados challenges A2S"));
-        const challenge = msg.subarray(5, 9);
-        sock.send(buildPacket(challenge), port, host);
-        return;
+      const kind = msg.readInt32LE(0);
+      if (kind === -1) return handle(msg);
+      if (kind === -2 && msg.length >= 12) {
+        // Source multipaquete: id(4) total(1) número(1) tamaño(2) y después el fragmento
+        const id = msg.readInt32LE(4);
+        if (id & 0x80000000) return finish(new Error('Respuesta A2S comprimida no soportada'));
+        const total = msg[8];
+        const num = msg[9];
+        const entry = parts.get(id) || { total, chunks: new Array(total) };
+        entry.chunks[num] = msg.subarray(12);
+        parts.set(id, entry);
+        if (entry.chunks.filter(Boolean).length === entry.total) {
+          parts.delete(id);
+          handle(Buffer.concat(entry.chunks));
+        }
       }
-      if (header === expectHeader) return finish(null, msg.subarray(5));
     });
     sock.send(buildPacket(null), port, host, (err) => { if (err) finish(err); });
   });
@@ -53,9 +70,9 @@ class Reader {
   }
 }
 
-async function queryInfo(host, port) {
+async function queryInfo(host, port, timeout) {
   const data = await request(host, port,
-    (ch) => (ch ? Buffer.concat([A2S_INFO, ch]) : A2S_INFO), 0x49);
+    (ch) => (ch ? Buffer.concat([A2S_INFO, ch]) : A2S_INFO), 0x49, timeout);
   const r = new Reader(data);
   const info = { protocol: r.byte() };
   info.name = r.string();
@@ -74,11 +91,11 @@ async function queryInfo(host, port) {
   return info;
 }
 
-async function queryPlayers(host, port) {
+async function queryPlayers(host, port, timeout) {
   const data = await request(host, port, (ch) => Buffer.concat([
     Buffer.from([0xff, 0xff, 0xff, 0xff, 0x55]),
     ch || Buffer.from([0xff, 0xff, 0xff, 0xff]),
-  ]), 0x44);
+  ]), 0x44, timeout);
   const r = new Reader(data);
   const count = r.byte();
   const players = [];

@@ -145,6 +145,9 @@ async function start() {
   }
   app.listen(config.port, () => console.log(`Nuke Nation web en ${config.baseUrl} (puerto ${config.port})`));
 
+  // Estado del servidor de juego: consulta en segundo plano cada 10 s
+  require('./services/serverStatus').start();
+
   // Nombres y fotos de Steam de todos los jugadores: al arrancar y una vez por día
   const profiles = require('./services/profiles');
   setTimeout(() => profiles.syncAll().catch(() => {}), 30 * 1000);

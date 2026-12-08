@@ -21,7 +21,7 @@
       <% status.list.forEach((p) => { %>
         <li><span><%= p.name %></span><span><%= p.score %></span><span><%= fmtDuration(p.duration) %></span></li>
       <% }) %>
-      <% if (!status.list.length) { %><li><span class="muted">Nadie conectado ahora mismo</span><span></span><span></span></li><% } %>
+      <% if (!status.list.length) { %><li><span class="muted"><%= status.players > 0 ? `${status.players} jugando ahora (actualizando la lista…)` : 'Nadie conectado ahora mismo' %></span><span></span><span></span></li><% } %>
     </ul>
   <% } %>
 </div>
