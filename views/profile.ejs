@@ -36,7 +36,7 @@
         </p>
         <% if (vipInfo.active) { %>
           <div class="notice" style="margin-bottom:0">VIP <%= vipInfo.group %> activo<%= vipInfo.permanent ? ', permanente' : ` hasta el ${fmtDate(vipInfo.expires)}` %>.</div>
-        <% } else if (isOwn) { %>
+        <% } else if (isOwn && config.vip.salesOpen) { %>
           <a class="btn btn-block" href="/vip" style="margin-top:16px">Hacerme VIP</a>
         <% } %>
       </div>

@@ -20,9 +20,9 @@
       <div>
         <h4>VIP</h4>
         <ul>
-          <li><a href="/vip">Beneficios y precio</a></li>
+          <li><a href="/vip"><%= config.vip.salesOpen ? 'Beneficios y precio' : 'Beneficios' %></a></li>
           <li><a href="/mi-vip">Mis efectos</a></li>
-          <li><a href="/vip#preguntas">Preguntas frecuentes</a></li>
+          <% if (config.vip.salesOpen) { %><li><a href="/vip#preguntas">Preguntas frecuentes</a></li><% } %>
         </ul>
       </div>
       <div>

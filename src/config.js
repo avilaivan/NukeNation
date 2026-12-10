@@ -43,6 +43,8 @@ module.exports = {
     priceArs: num('VIP_PRICE_ARS', 2000),
     priceUsd: num('VIP_PRICE_USD', 3),
     pendingOrderMinutes: num('PENDING_ORDER_MINUTES', 30),
+    // Venta de VIP por la web. Pausada hasta el VIP nuevo: se reabre con VIP_SALES=on
+    salesOpen: env('VIP_SALES', 'off').toLowerCase() === 'on',
   },
 
   mercadopago: {

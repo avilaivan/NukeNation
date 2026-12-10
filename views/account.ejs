@@ -22,13 +22,13 @@
       <div class="muted"><%= level.months %> meses acumulados</div>
     </div>
     <div class="form-inline">
-      <% if (!current.permanent) { %><a class="btn" href="/vip"><%= current.active ? 'Sumar 1 mes' : 'Comprar VIP' %></a><% } %>
+      <% if (!current.permanent && config.vip.salesOpen) { %><a class="btn" href="/vip"><%= current.active ? 'Sumar 1 mes' : 'Comprar VIP' %></a><% } %>
       <a class="btn btn-ghost" href="/perfil/<%= user.steamid64 %>">Ver mi perfil</a>
     </div>
   </div>
 
   <% if (pending) { %>
-    <div class="notice warn">Tenés una compra pendiente (<%= pending.public_id %>). <a href="/vip">Continuar o cancelar</a>.</div>
+    <div class="notice warn">Tenés una compra pendiente (<%= pending.public_id %>). <a href="/vip"><%= config.vip.salesOpen ? 'Continuar o cancelar' : 'Ver o cancelar' %></a>.</div>
   <% } %>
 
   <% const locked = !current.active; %>

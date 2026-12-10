@@ -12,7 +12,7 @@
     <% } else if (bad) { %>
       <h1 style="font-size:2rem">El pago no se completó</h1>
       <p class="muted">Estado: <%= STATUS_LABEL[order.status] %>. No se acreditó VIP. Si te cobraron, escribinos en Discord con el código de abajo.</p>
-      <a class="btn" href="/vip">Intentar de nuevo</a>
+      <% if (config.vip.salesOpen) { %><a class="btn" href="/vip">Intentar de nuevo</a><% } %>
     <% } else { %>
       <h1 style="font-size:2rem">Estamos confirmando tu pago</h1>
       <p class="muted">Esto suele tardar unos segundos. La página se actualiza sola.</p>

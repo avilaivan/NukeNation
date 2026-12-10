@@ -41,6 +41,7 @@ async function createOrder(user, provider) {
 }
 
 async function createOrderUnlocked(user, provider) {
+  if (!config.vip.salesOpen) throw new OrderError('La venta de VIP está pausada por ahora. Estamos preparando un VIP nuevo: atento a los anuncios en Discord.');
   const price = PRICES[provider];
   if (!price) throw new OrderError('Medio de pago inválido.');
   if (provider === 'mercadopago' && !mp.enabled()) throw new OrderError('Mercado Pago no está configurado todavía.');

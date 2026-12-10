@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <%
     const pageTitle = typeof title !== 'undefined' ? title : 'Nuke Nation';
-    const pageDesc = typeof description !== 'undefined' ? description : (typeof metaDescription !== 'undefined' && metaDescription) || 'Nuke Nation: servidor argentino de Counter-Strike: Source a 100 ticks. Ranking, VIP automático con Mercado Pago, staff activo y comunidad en Discord.';
+    const pageDesc = typeof description !== 'undefined' ? description : (typeof metaDescription !== 'undefined' && metaDescription) || (config.vip.salesOpen ? 'Nuke Nation: servidor argentino de Counter-Strike: Source a 100 ticks. Ranking, VIP automático con Mercado Pago, staff activo y comunidad en Discord.' : 'Nuke Nation: servidor argentino de Counter-Strike: Source a 100 ticks. Ranking con rangos, top de armas, staff activo y comunidad en Discord.');
     const isNoindex = (typeof noindex !== 'undefined' && noindex) || (typeof message !== 'undefined');
   %>
   <title><%= pageTitle %></title>
@@ -43,7 +43,7 @@
     ],
   }).replace(/</g, '\\u003c') %></script>
   <% } %>
-  <% if (path === '/vip' && typeof faq !== 'undefined' && faq.length) { %>
+  <% if (path === '/vip' && config.vip.salesOpen && typeof faq !== 'undefined' && faq.length) { %>
   <script type="application/ld+json"><%- JSON.stringify({
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),

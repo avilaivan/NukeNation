@@ -8,6 +8,12 @@ const { asyncH } = require('../middleware');
 const router = express.Router();
 
 // Descripción única por sección (Google la usa como texto del resultado)
+// Descripciones mientras la venta de VIP está pausada (config.vip.salesOpen)
+const CLOSED_DESC = {
+  '/': 'Nuke Nation: servidor argentino de Counter-Strike: Source a 100 ticks. Ranking con rangos de CS:GO, top de armas, staff activo y comunidad en Discord.',
+  '/vip': 'VIP de Nuke Nation CS:Source: la venta está pausada mientras preparamos un VIP nuevo. Mirá los beneficios actuales y seguí los anuncios en Discord.',
+};
+
 const PAGES = {
   '/': { desc: 'Nuke Nation: servidor argentino de Counter-Strike: Source a 100 ticks. Ranking con rangos de CS:GO, VIP automático con Mercado Pago, staff activo y comunidad en Discord.', priority: '1.0', freq: 'daily' },
   '/servidor': { desc: 'Estado en vivo del servidor de CS:Source de Nuke Nation: mapa actual, jugadores conectados, IP para conectarte e información del servidor.', priority: '0.9', freq: 'hourly' },
@@ -25,7 +31,7 @@ const PRIVATE = /^\/(admin|mi-vip|auth|pago|api|webhooks|buscar|perfil$)/;
 // Middleware: deja en res.locals lo que usa el <head>
 function seoLocals(req, res, next) {
   const page = PAGES[req.path];
-  res.locals.metaDescription = page?.desc || null;
+  res.locals.metaDescription = (!config.vip.salesOpen && CLOSED_DESC[req.path]) || page?.desc || null;
   res.locals.noindex = PRIVATE.test(req.path);
   // canonical sin parámetros (filtros, orden, búsqueda) salvo la página del ranking
   const pageNum = req.path === '/ranking' && parseInt(req.query.page, 10) > 1 ? `?page=${parseInt(req.query.page, 10)}` : '';

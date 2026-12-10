@@ -15,10 +15,10 @@
 
     <div class="hero-grid">
       <div>
-        <p class="hero-copy">El servidor donde se juega Source como corresponde: <strong>staff presente todos los días</strong>, ranking con rangos y un VIP que se activa solo apenas pagás.</p>
+        <p class="hero-copy">El servidor donde se juega Source como corresponde: <strong>staff presente todos los días</strong>, ranking con rangos<%= config.vip.salesOpen ? ' y un VIP que se activa solo apenas pagás' : ' y comunidad activa en Discord' %>.</p>
         <div class="hero-actions">
           <a class="btn" href="steam://connect/<%= status.address %>"><svg aria-hidden="true"><use href="#i-play"/></svg>Conectarme ahora</a>
-          <a class="btn btn-ghost" href="/vip">Ver VIP Mítico</a>
+          <% if (config.vip.salesOpen) { %><a class="btn btn-ghost" href="/vip">Ver VIP Mítico</a><% } else { %><a class="btn btn-ghost" href="/ranking">Ver ranking</a><% } %>
         </div>
         <div class="hero-facts">
           <div><strong data-count="<%= Number(summary.players) || 0 %>"><%= fmtNumber(summary.players) %></strong>jugadores en el ranking</div>
@@ -66,6 +66,7 @@
 
 <section class="section" style="padding-top:0">
   <div class="wrap">
+    <% if (config.vip.salesOpen) { %>
     <div class="vip-band">
       <div>
         <h2>VIP Mítico</h2>
@@ -84,6 +85,15 @@
         <div class="muted small">Desde el exterior: US$ <%= price.priceUsd %> por ticket en Discord</div>
       </div>
     </div>
+    <% } else { %>
+    <div class="vip-band">
+      <div>
+        <h2>Se viene un VIP nuevo</h2>
+        <p class="muted" style="max-width:52ch;font-size:1.08rem">Pausamos la venta de VIP mientras preparamos una actualización grande del servidor. Los VIP actuales conservan todos sus días y efectos. Los anuncios salen primero en Discord.</p>
+        <a class="btn" style="margin-top:22px" href="<%= 'https://discord.gg/' + config.discord.invite %>" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-discord"/></svg>Unirme al Discord</a>
+      </div>
+    </div>
+    <% } %>
   </div>
 </section>
 

@@ -29,6 +29,10 @@ router.get('/vip', asyncH(async (req, res) => {
 }));
 
 router.post('/vip/comprar', requireLogin, asyncH(async (req, res) => {
+  if (!config.vip.salesOpen) {
+    flash(req, 'error', 'La venta de VIP está pausada por ahora. Estamos preparando un VIP nuevo.');
+    return res.redirect('/vip');
+  }
   const provider = req.body.provider === 'paypal' && paypal.enabled() ? 'paypal' : 'mercadopago';
   if (req.body.accept !== 'on') {
     flash(req, 'error', 'Tenés que aceptar las reglas del servidor para comprar.');

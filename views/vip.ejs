@@ -3,7 +3,11 @@
   <div class="vip-showcase">
     <div>
       <h1 style="margin:0">VIP Mítico</h1>
+      <% if (!config.vip.salesOpen) { %>
+      <p style="max-width:56ch;color:#c9d8e6;margin:8px 0 0">La venta de VIP está pausada. Estamos trabajando en una actualización grande y más adelante vamos a lanzar un VIP nuevo. Los que ya tienen VIP lo conservan con todos sus días.</p>
+      <% } else { %>
       <p style="max-width:56ch;color:#c9d8e6;margin:8px 0 0">Bancá el servidor y llevate todos los efectos. El VIP se activa solo en el servidor apenas se aprueba tu pago: <%= fmtMoney(price.priceArs, 'ARS') %> con Mercado Pago<%= ppEnabled ? ` o US$ ${price.priceUsd} con PayPal` : ` (US$ ${price.priceUsd} aprox.)` %>.</p>
+      <% } %>
     </div>
   </div>
 </section>
@@ -27,6 +31,7 @@
     </div>
     <% } %>
 
+    <% if (config.vip.salesOpen) { %>
     <h2 style="margin-top:56px" id="como-funciona">Cómo funciona</h2>
     <ol class="rules" style="max-width:none">
       <li><div><h3>Iniciá sesión con Steam</h3><p>Así sabemos a qué cuenta darle el VIP. No vemos tu contraseña: el login es en la página oficial de Steam.</p></div></li>
@@ -38,8 +43,27 @@
     <div class="faq">
       <% faq.forEach((f) => { %><details><summary><%= f.q %></summary><p><%= f.a %></p></details><% }) %>
     </div>
+    <% } %>
   </div>
 
+  <% if (!config.vip.salesOpen) { %>
+  <aside class="buy-card bevel" aria-label="Venta de VIP pausada">
+    <h2>Venta de VIP pausada</h2>
+    <p class="muted" style="margin-top:0">No estamos vendiendo VIP hasta nuevo aviso. Estamos preparando una actualización grande y un VIP nuevo.</p>
+    <% if (current && current.active) { %>
+      <div class="notice">
+        Sos VIP <strong><%= current.group %></strong><%= current.permanent ? ' permanente.' : `: te quedan ${current.daysLeft} días.` %> Tu VIP sigue activo y podés configurar tus efectos desde <a href="/mi-vip">Mi VIP</a>.
+      </div>
+    <% } %>
+    <% if (pending) { %>
+      <div class="notice warn">
+        Tenés una compra sin terminar (<%= fmtMoney(pending.amount, pending.currency) %>). Si ya pagaste, el VIP se acredita igual. Si no, podés cancelarla.
+        <form method="post" action="/vip/cancelar" style="margin-top:12px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="order" value="<%= pending.public_id %>"><button class="btn btn-sm btn-danger" type="submit">Cancelar compra</button></form>
+      </div>
+    <% } %>
+    <a class="btn btn-block" style="margin-top:12px" href="<%= 'https://discord.gg/' + config.discord.invite %>" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-discord"/></svg>Seguir los anuncios en Discord</a>
+  </aside>
+  <% } else { %>
   <aside class="buy-card bevel" aria-label="Comprar VIP">
     <h2>1 mes de VIP Mítico</h2>
     <% if (current && current.active) { %>
@@ -92,5 +116,6 @@
     </div>
     <p class="small muted" style="margin:16px 0 0">Una compra = 1 mes. Para sumar meses, hacé otra compra cuando termines la actual.</p>
   </aside>
+  <% } %>
 </section>
 <%- include('partials/footer') %>
