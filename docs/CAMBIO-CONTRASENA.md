@@ -40,7 +40,14 @@ Cambiar el campo `"pass"` en **cada** conexión que apunta a `45.235.98.238`:
 - [ ] Reiniciá el servidor (o `sm plugins reload` de cada uno) y mirá la consola: no tiene que aparecer
       `Access denied` ni `Can't connect`.
 
-## 3. Render (la web): cambiarla a mano
+## 3. Render (la web)
+
+**Automático (recomendado):** completá `CAMBIAR-CLAVE.env` (API key de Render y la contraseña nueva)
+y hacé doble clic en `CAMBIAR-CLAVE-RENDER.cmd`. Prueba la contraseña contra MySQL antes de tocar
+Render, cambia `DB_PASSWORD`, despliega, comprueba la web, actualiza tu `.env` y borra la contraseña
+del archivo. Si la contraseña no conecta, no toca nada.
+
+**A mano:**
 
 - [ ] Render → servicio `nukenation-web` → **Environment** → `DB_PASSWORD` → Edit → pegar la nueva.
 - [ ] **Save, rebuild, and deploy**. Esperar que el deploy quede *Live* (2-3 minutos).

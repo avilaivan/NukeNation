@@ -16,3 +16,6 @@ CREDENCIALES.md
 game-config/*.sq3
 game-config/*.cfg
 *.sq3
+
+# Archivo para cambiar la contraseña en Render (tiene la API key)
+CAMBIAR-CLAVE.env
