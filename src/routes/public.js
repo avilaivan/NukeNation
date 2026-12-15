@@ -30,7 +30,8 @@ router.get('/', asyncH(async (req, res) => {
 
 router.get('/api/status', asyncH(async (req, res) => {
   const s = await serverStatus.getStatus();
-  res.set('Cache-Control', 'no-store'); // siempre el dato más nuevo (se consulta en segundo plano cada 10 s)
+  // Cloudflare la guarda 10 s: cientos de pestañas abiertas = 1 pedido a Render cada 10 s
+  res.set('Cache-Control', 'public, max-age=5, s-maxage=10');
   res.json(s);
 }));
 
@@ -152,6 +153,6 @@ router.get('/topweapon/:weapon', asyncH(async (req, res) => {
   });
 }));
 
-router.get('/health', (req, res) => res.json({ ok: true, bot: require('../services/discord-bot').status() }));
+router.get('/health', (req, res) => res.set('Cache-Control', 'no-store').json({ ok: true, bot: require('../services/discord-bot').status() }));
 
 module.exports = router;

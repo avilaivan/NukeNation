@@ -4,7 +4,8 @@ const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 const helmet = require('helmet');
 const compression = require('compression');
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
+const onHeaders = require('on-headers');
 
 const config = require('./config');
 const { pool } = require('./db');
@@ -55,6 +56,35 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false,
 }));
 app.use(compression());
+
+// ---- Cloudflare delante de Render ----
+// IP real del visitante: Cloudflare la manda en CF-Connecting-IP (la pisa siempre, no se puede falsificar
+// pasando por Cloudflare). Sin esto, todos los visitantes compartirían la IP de Cloudflare en los límites.
+const clientIp = (req) => String(req.get('cf-connecting-ip') || req.ip || '');
+const limiter = (opts) => rateLimit({ keyGenerator: (req) => ipKeyGenerator(clientIp(req)), ...opts });
+
+// Caché en Cloudflare para gastar el mínimo de tráfico de Render (plan gratis: 5 GB/mes).
+// - Visitas sin sesión (anónimas, buscadores): la página se guarda en Cloudflare unos minutos.
+// - Con sesión, formularios, pagos, admin o cualquier respuesta que ponga una cookie: nunca se guarda.
+// - Archivos estáticos y /api/status ponen su propio Cache-Control.
+const NO_EDGE = /^\/(admin|mi-vip|auth|pago|webhooks|health|buscar|perfil$|api\/orden|vip\/)/;
+app.use((req, res, next) => {
+  onHeaders(res, function cachePolicy() {
+    const cookie = this.getHeader('Set-Cookie');
+    const user = req.session && req.session.user;
+    const isRead = req.method === 'GET' || req.method === 'HEAD';
+    const fullPath = String(req.originalUrl || '').split('?')[0]; // req.path cambia dentro de los routers
+    if (cookie || user || !isRead || NO_EDGE.test(fullPath)) {
+      this.setHeader('Cache-Control', 'private, no-store');
+      return;
+    }
+    if (this.getHeader('Cache-Control')) return; // estáticos y /api/status ya lo definieron
+    if (this.statusCode === 200) this.setHeader('Cache-Control', 'public, max-age=0, s-maxage=180, stale-while-revalidate=600');
+    else if (this.statusCode === 404) this.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
+    else this.setHeader('Cache-Control', 'private, no-store');
+  });
+  next();
+});
 // SEO: cuando BASE_URL es el dominio propio, la dirección de Render (*.onrender.com) redirige
 // con 301 al dominio, así Google indexa una sola versión. Webhooks y /health siguen en ambas.
 const canonicalHost = (() => { try { return new URL(config.baseUrl).host; } catch { return ''; } })();
@@ -69,11 +99,14 @@ if (canonicalHost && !canonicalHost.endsWith('.onrender.com') && !canonicalHost.
   });
 }
 // Límite general por IP: frena abusos/scrapers sin molestar a un visitante normal
-app.use(rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false, skip: (req) => req.path === '/health' || req.path.startsWith('/webhooks') }));
-app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: config.isProd ? '7d' : 0 }));
+app.use(limiter({ windowMs: 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false, skip: (req) => req.path === '/health' || req.path.startsWith('/webhooks') }));
+// Navegador 7 días, Cloudflare 30 días (CSS/JS cambian de nombre con ?v=; imágenes: purgar caché si se reemplazan)
+app.use(express.static(path.join(__dirname, '..', 'public'), {
+  setHeaders: (res) => res.setHeader('Cache-Control', config.isProd ? 'public, max-age=604800, s-maxage=2592000' : 'no-cache'),
+}));
 
 // Webhooks: JSON crudo, sin sesion ni CSRF
-const webhookLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120 });
+const webhookLimiter = limiter({ windowMs: 60 * 1000, limit: 120 });
 app.use('/webhooks', webhookLimiter, express.json({ limit: '200kb' }), require('./routes/webhooks'));
 
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
@@ -106,8 +139,8 @@ app.use(locals);
 app.use(require('./routes/seo').seoLocals);
 app.use(csrf);
 
-const authLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 40 });
-const buyLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 15 });
+const authLimiter = limiter({ windowMs: 10 * 60 * 1000, limit: 40 });
+const buyLimiter = limiter({ windowMs: 10 * 60 * 1000, limit: 15 });
 app.use('/auth', authLimiter, require('./routes/auth'));
 app.use('/vip/comprar', buyLimiter);
 app.use('/', require('./routes/vip'));
